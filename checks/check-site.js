@@ -154,27 +154,27 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
   // from the start, as on Fig. 1; it covers neither the figure nor the figure's notes, which sit under the figure; a choice
   // changes the record and does not move the page. Narrow screens: the record comes up from below, the chosen mark stays
   // in view above it, and Close or Esc puts it away. The figure toggle carries the chosen record to the other figures.
-  for (const [tag, ctx] of [['desktop', DESK], ['laptop', { viewport: { width: 1288, height: 642 } }], ['phone', PHONE]]) {
+  for (const [tag, ctx] of [['desktop', DESK], ['laptop', { viewport: { width: 1288, height: 642 } }], ['tablet on its side', { viewport: { width: 1024, height: 768 }, hasTouch: true }], ['phone', PHONE]]) {
     const g = await (await browser.newContext(Object.assign({ reducedMotion: 'reduce' }, ctx))).newPage(); hook(g, 'figure record ' + tag);
     for (const [u, fig, sel, pick] of [['/body/fig-2/', 'fig2', '#fig2 [data-id]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'rightmost']]) {
       await g.goto(B + u); await g.waitForTimeout(500); await g.evaluate(() => window.scrollTo(0, 260)); await g.waitForTimeout(150);
       const r = await g.evaluate(async ([fig, sel, pick]) => {
-        const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms)), wide = innerWidth > 1020;
+        const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms)), wide = getComputedStyle(box).position === 'sticky';
         const shown = () => { const q = box.getBoundingClientRect(); return getComputedStyle(box).visibility === 'visible' && q.width > 200 && q.height > 150 && q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; };
         const title = () => (box.querySelector('h2') || {}).textContent || '';
         const svg = document.querySelector('#' + fig + ' svg').getBoundingClientRect(), side = document.querySelector('#' + fig).parentNode.querySelector('.side').getBoundingClientRect(), q0 = box.getBoundingClientRect();
-        const o = { before: shown(), first: title(), beside: q0.left >= svg.right - 1 && q0.left >= side.right - 1, under: side.top >= svg.bottom - 1, hash0: location.hash, fits: document.documentElement.scrollWidth <= innerWidth + 1 };
+        const o = { wide, before: shown(), first: title(), beside: q0.left >= svg.right - 1 && q0.left >= side.right - 1, under: side.top >= svg.bottom - 1, hash0: location.hash, fits: document.documentElement.scrollWidth <= innerWidth + 1 };
         const all = [...document.querySelectorAll(sel)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && !e.classList.contains('on'); });
         const el = pick === 'rightmost' ? all.reduce((a, e) => e.getBoundingClientRect().right > a.getBoundingClientRect().right ? e : a) : all[0];
         if (wide) { el.scrollIntoView({ block: 'center' }); await wait(150); }
         const y0 = Math.round(pageYOffset); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(400);
-        const m = el.getBoundingClientRect(), q = box.getBoundingClientRect(), head = document.querySelector('header.top').getBoundingClientRect().bottom;
+        const m = el.getBoundingClientRect(), q = box.getBoundingClientRect(), tl = document.getElementById('tools'), head = Math.max(document.querySelector('header.top').getBoundingClientRect().bottom, getComputedStyle(tl).position === 'sticky' ? tl.getBoundingClientRect().bottom : 0);
         Object.assign(o, { open: shown(), title: title(), path: location.pathname, hash: location.hash, moved: Math.round(pageYOffset) - y0, links: [...document.querySelectorAll('#tools .g-fig a')].map(a => a.getAttribute('href')).join(' '),
           clear: wide ? m.right <= q.left + 1 && m.top >= head - 1 && m.bottom <= innerHeight + 1 : m.bottom <= q.top + 1 && m.top >= head - 1 && m.left >= -1 && m.right <= innerWidth + 1 });
         if (!wide) { if (pick === 'rightmost') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } else { document.getElementById('rec-x').click(); } await wait(250); o.closed = !shown(); o.hashAfter = location.hash; }
         return o; }, [fig, sel, pick]);
-      const wide = tag !== 'phone';
-      const ok = r.fits && r.open && r.clear && r.title.length > 1 && r.title !== r.first && r.path === u && r.hash0 === '' && /^#[a-z0-9-]+$/.test(r.hash) && r.links === ['/body/', '/body/fig-2/', '/body/fig-3/'].map(x => x + r.hash).join(' ') && r.under &&
+      const wide = tag === 'desktop' || tag === 'laptop' || (tag === 'tablet on its side' && fig === 'fig2');
+      const ok = r.wide === wide && r.fits && r.open && r.clear && r.title.length > 1 && r.title !== r.first && r.path === u && r.hash0 === '' && /^#[a-z0-9-]+$/.test(r.hash) && r.links === ['/body/', '/body/fig-2/', '/body/fig-3/'].map(x => x + r.hash).join(' ') && r.under &&
         (wide ? r.before && r.first === 'Thumb' && r.beside && r.moved === 0 : !r.before && r.closed && r.hashAfter === '');
       check(ok, tag + ' ' + u + ' ' + pick + ' mark: the record is beside the figure, the notes under it, and a choice stays on the page (' + JSON.stringify(r) + ')');
     }
