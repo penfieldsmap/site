@@ -11,8 +11,8 @@ repository-code: "https://github.com/penfieldsmap/site"
 license:
   - CC-BY-4.0
   - MIT
-version: "2026-11-29"
-date-released: "2026-11-29"
+version: "2026-11-30"
+date-released: "2026-11-30"
 keywords:
   - Wilder Penfield
   - electrical brain stimulation

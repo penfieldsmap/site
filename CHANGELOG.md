@@ -2,6 +2,10 @@
 
 Dates are the dates shown on the site.
 
+## 2026-11-30
+
+- Experience map: the note at the top of the plate, "touch and movement: see the Body map", is plain text and no longer a link.
+
 ## 2026-11-29
 
 - Figs 2 and 3 of the body map: choosing a label or a point no longer leaves for Fig. 1. Each of the two pages now has its record in a column beside the figure, as Fig. 1 does, and the figure's notes sit under the figure. On a narrow screen the record comes up from below and the chosen mark stays in view.

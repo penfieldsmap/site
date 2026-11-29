@@ -132,7 +132,7 @@ function buildPlate(){
   txt(476,228,'lateral fissure',null,al,'start');S('path',{d:'M490 232 L482 284','class':'ptr'},al);
   txt(506,312,'1st',null,al,'middle');txt(508,376,'2nd',null,al,'middle');txt(482,444,'3rd',null,al,'middle');
   if(shown.sup){txt(404,280,'Heschl’s gyrus',null,al,'end');S('path',{d:'M406 284 L446 303','class':'ptr'},al);}
-  var bl=S('a',{'class':'bodylink',href:BODYURL},svg);
+  var bl=S('g',{'class':'bodylink'},svg);
   txt(424,-14,'touch and movement: see the Body map','blk',bl,'middle');S('path',{d:'M424 -8 L424 40','class':'ptr2'},bl);
   /* entry labels */
   var lg=S('g',{'class':'labs'},svg);

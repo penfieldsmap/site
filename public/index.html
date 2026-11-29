@@ -472,9 +472,9 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 .zn.on2 .zf.ln{stroke-opacity:.42}
 .hes{fill:var(--ink);stroke:none}
 .anat.lbl text{pointer-events:none}
-.bodylink{cursor:pointer}
-.bodylink .blk{font-size:10.5px;font-style:italic;fill:var(--link);text-decoration:underline}
-.bodylink .ptr2{stroke:var(--link);stroke-width:.7;fill:none}
+.bodylink{pointer-events:none}
+.bodylink .blk{font-size:10.5px;font-style:italic;fill:var(--ink2)}
+.bodylink .ptr2{stroke:var(--ink2);stroke-width:.7;fill:none}
 .elab{cursor:pointer;outline:none}
 .elab .lab{font-size:13.5px;fill:var(--link);text-decoration:underline;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
 .elab .lead{stroke:var(--ink);stroke-width:.7;fill:none}
@@ -589,9 +589,9 @@ html.plate-off .tp{display:none}
     <a href="/methods/">Methods</a>
     <a href="/references/">References</a>
   </nav>
-  <span class="build" data-t="updated 2026-11-29"></span>
+  <span class="build" data-t="updated 2026-11-30"></span>
 </header>
-<p class="build2">updated 2026-11-29</p>
+<p class="build2">updated 2026-11-30</p>
 
 <section class="tp" id="plate" aria-labelledby="plate-t">
   <div class="tp-in">
@@ -1118,7 +1118,7 @@ function buildPlate(){
   txt(476,228,'lateral fissure',null,al,'start');S('path',{d:'M490 232 L482 284','class':'ptr'},al);
   txt(506,312,'1st',null,al,'middle');txt(508,376,'2nd',null,al,'middle');txt(482,444,'3rd',null,al,'middle');
   if(shown.sup){txt(404,280,'Heschl’s gyrus',null,al,'end');S('path',{d:'M406 284 L446 303','class':'ptr'},al);}
-  var bl=S('a',{'class':'bodylink',href:BODYURL},svg);
+  var bl=S('g',{'class':'bodylink'},svg);
   txt(424,-14,'touch and movement: see the Body map','blk',bl,'middle');S('path',{d:'M424 -8 L424 40','class':'ptr2'},bl);
   /* entry labels */
   var lg=S('g',{'class':'labs'},svg);
