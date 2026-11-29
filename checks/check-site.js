@@ -218,14 +218,26 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
     await m.context().close();
   }
 
-  // 12. Both maps open the same way: opening lines and a start row above the tool bar. The experience map fits its plate
-  //     to the first screen; the body map's Fig. 1 keeps its full size, as its Figs 2 and 3 do, and starts on that screen. The text pages share one layout: a title, sections in boxes, and on About the two maps as pictures.
+  // 12. Both maps open the same way: opening lines and a start row above the tool bar, then the plate at its full size,
+  //     starting on the first screen. Neither plate is shrunk to the height of the screen. The text pages share one layout: a title, sections in boxes, and on About the two maps as pictures.
   const o = await (await browser.newContext(DESK)).newPage(); hook(o, 'openings');
   for (const u of ['/#map', '/body/']) {
     await o.goto(B + u); await o.waitForTimeout(600);
     const i = await o.evaluate(() => { const l = document.getElementById('lede'), t = document.getElementById('tools'), p = document.getElementById('p1').getBoundingClientRect(), h = document.querySelector('header.top').getBoundingClientRect();
       return { lede: !!l && l.textContent.length > 200, gap: Math.round(l.getBoundingClientRect().top - h.bottom), order: l.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, starts: l.querySelectorAll('.try a[data-id]').length, fits: p.bottom <= innerHeight + 1 && p.height > 300, begins: p.top < innerHeight - 250, svgw: Math.round(document.querySelector('#fig1 svg').getBoundingClientRect().width) }; });
-    check(i.lede && Math.abs(i.gap) < 4 && i.order && i.starts >= 5 && (u === '/body/' ? i.begins && i.svgw >= 750 : i.fits), 'desktop ' + u + ' opens on its opening lines, start row and tool bar, ' + (u === '/body/' ? 'with the plate at full size starting on the first screen' : 'with the whole plate on screen') + ' (' + JSON.stringify(i) + ')');
+    check(i.lede && Math.abs(i.gap) < 4 && i.order && i.starts >= 5 && i.begins && i.svgw >= (u === '/body/' ? 750 : 690), 'desktop ' + u + ' opens on its opening lines, start row and tool bar, with the plate at full size starting on the first screen (' + JSON.stringify(i) + ')');
+  }
+  {
+    // The experience map on a short laptop screen: full-size plate, the record in its own column beside it, and a choice
+    // made lower on the plate changes the record without moving the page.
+    const x = await (await browser.newContext({ viewport: { width: 1288, height: 642 }, reducedMotion: 'reduce' })).newPage(); hook(x, 'experience map, laptop');
+    await x.goto(B + '/#map'); await x.waitForTimeout(600); await x.evaluate(() => window.scrollTo(0, 300)); await x.waitForTimeout(250);
+    const e = await x.evaluate(async () => { const box = document.getElementById('record'), sv = document.querySelector('#fig1 svg'), s = sv.getBoundingClientRect(), q = box.getBoundingClientRect(), y0 = Math.round(pageYOffset), first = box.querySelector('h2').textContent;
+      const el = [...document.querySelectorAll('#fig1 .elab')].filter(k => !k.classList.contains('on'))[0]; el.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(f => setTimeout(f, 500));
+      const q2 = document.getElementById('record').getBoundingClientRect(), tb = document.getElementById('tools').getBoundingClientRect();
+      return { scale: +(s.width / sv.viewBox.baseVal.width).toFixed(2), pos: getComputedStyle(box).position, beside: q.left >= s.right - 1, first, now: document.querySelector('#record h2').textContent, moved: Math.round(pageYOffset) - y0, under: Math.round(q2.top - tb.bottom), inView: q2.bottom <= innerHeight + 1 && q2.height > 200, fits: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    check(e.scale >= 0.95 && e.pos === 'sticky' && e.beside && e.now !== e.first && e.moved === 0 && e.under >= 0 && e.under < 3 && e.inView && e.fits, 'experience map on a laptop screen: full-size plate, record in its own column, a choice does not move the page (' + JSON.stringify(e) + ')');
+    await x.context().close();
   }
   await o.goto(B + '/body/'); await o.waitForTimeout(500); await o.click('.lede .try a[data-id="sen-tongue"]'); await o.waitForTimeout(700);
   const bt = await o.evaluate(() => ({ rec: document.querySelector('#record h2').textContent, y: Math.round(pageYOffset), on: document.querySelector('.lede .try a.on').textContent }));

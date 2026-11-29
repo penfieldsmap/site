@@ -77,6 +77,18 @@ dl.series dd{margin:0;text-align:right;font-variant-numeric:tabular-nums lining-
 @media (max-width:1020px) and (min-width:640px) and (orientation:landscape){
   #fig1{height:calc(100vh - 78px - var(--headh));height:calc(100dvh - 78px - var(--headh))}
 }
+/* Wide screens: the plate is not shrunk to the height of the screen. It is drawn at its full size and moves with the page;
+   the record stands beside it in a column that stays under the tool bar and scrolls on its own. */
+@media (min-width:1021px){
+  body.expmap .duo{grid-template-columns:min(60vw,calc(max(700px,100vh - 230px) + 32px)) minmax(0,1fr)}
+  body.expmap #p1{position:static;height:auto;display:block}
+  body.expmap #p1 .pbody{display:block;padding:12px 16px 13px}
+  body.expmap #fig1{max-width:max(700px,calc(100vh - 230px));overflow:visible}
+  body.expmap #fig1 svg{height:auto}
+  body.expmap #record{position:sticky;top:calc(var(--headh) + var(--toolh));max-height:calc(100vh - var(--rectop,calc(var(--headh) + var(--toolh))) - 26px);overflow:auto;background:var(--bg)}
+  body.expmap #record.more::after{content:"";display:block;position:sticky;bottom:0;height:30px;margin-top:-30px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+}
+@media print{body.expmap #record{position:static;max-height:none;overflow:visible}body.expmap #record.more::after{display:none}}
 /* ---------- the title plate: the top of the page on arrival, with the map directly under it ---------- */
 html.plate-off .tp{display:none}
 .tp{border-bottom:1px solid var(--ink);padding:20px 20px 18px}
@@ -116,7 +128,7 @@ html.plate-off .tp{display:none}
 @media print{.tp-go{display:none}}
 </style>
 </head>
-<body>
+<body class="expmap">
 <script>
 /* The title plate is the top of this page every time it is opened. Only an address that points at a record starts at the map instead. */
 (function(){if(location.hash.length>1){document.documentElement.className+=' plate-off';}})();

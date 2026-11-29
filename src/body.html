@@ -1607,7 +1607,7 @@ function glide(y){var still=window.matchMedia&&matchMedia('(prefers-reduced-moti
    Only when that block is off the screen altogether (a choice made from the tool bar far down the page) does the page go back to it. */
 function settleWide(){
   var hd=document.querySelector('header.top').offsetHeight,head=hd+$('tools').offsetHeight,q=$('duo').getBoundingClientRect();
-  if(q.bottom>head+160&&q.top<window.innerHeight-200){return;}
+  if(q.bottom>head+160&&q.top<window.innerHeight-260){return;}
   var m=$('map'),y=q.top+window.pageYOffset-head;
   glide(Math.max(0,m?Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-hd):y));
 }

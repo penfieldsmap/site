@@ -205,14 +205,28 @@ function plateNote(e){
 }
 
 /* ---------- selection ---------- */
-/* After a choice the page moves only if it has to: when the map is not in view, or when the start of the record has been
-   scrolled past. It then comes to rest where the opening lines sit under the header, with the map and the record in
-   view, and stays there for the choices that follow. On a narrow screen it rests with the figure under the header. */
+/* After a choice the page moves only if it has to. Wide screens: the plate moves with the page and the record has its own
+   column, so a choice leaves the page where it is; only when the map is not in view does the page come to rest where
+   the opening lines sit under the header. Narrow screens: it also moves when the start of the record has been scrolled
+   past, and rests with the figure under the header. */
 function glide(y){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{window.scrollTo({top:y,behavior:still?'auto':'smooth'});}catch(x){window.scrollTo(0,y);}}
 function settle(){
   var head=document.querySelector('header.top').offsetHeight,top=$('duo').getBoundingClientRect().top,y=top+window.pageYOffset-head-(isNarrow()?0:$('tools').offsetHeight);
   if(!(window.pageYOffset>y+2)&&!(top>window.innerHeight-(isNarrow()?140:260))){return;}
   var m=$('map');glide(isNarrow()||!m?y:Math.max(0,Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-head)));
+}
+function settleWide(){
+  var hd=document.querySelector('header.top').offsetHeight,head=hd+$('tools').offsetHeight,q=$('duo').getBoundingClientRect();
+  if(q.bottom>head+160&&q.top<window.innerHeight-260){return;}
+  var m=$('map'),y=q.top+window.pageYOffset-head;
+  glide(Math.max(0,m?Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-hd):y));
+}
+/* The record column starts under the tool bar, wherever that bar is, and shows a fade at its foot while there is more to read. */
+function recMore(){var box=$('record');if(box){box.classList.toggle('more',!isNarrow()&&box.scrollHeight-box.scrollTop-box.clientHeight>12);}}
+function recTop(){
+  var v=Math.max(document.querySelector('header.top').offsetHeight,Math.round($('tools').getBoundingClientRect().bottom))+'px',st=document.documentElement.style;
+  if(st.getPropertyValue('--rectop')!==v){st.setProperty('--rectop',v);}
+  recMore();
 }
 function select(id,opt){
   opt=opt||{};var e=EID[id];if(!e){return;}
@@ -221,7 +235,7 @@ function select(id,opt){
   $('f1t').textContent=GK[e.g].l+'. Side view of one hemisphere, front to the left.';
   if($('mnow')){$('mnow').textContent=e.lab;}
   if(!opt.nohash){try{if(location.hash.slice(1)!==id){history.replaceState(null,'','#'+id);}}catch(x){}}
-  if(!opt.noscroll){settle();}
+  if(isNarrow()){if(!opt.noscroll){settle();}}else{$('record').scrollTop=0;recTop();if(!opt.noscroll){settleWide();}}
   var c=document.querySelector('#chips .on');if(c&&regroup===false){var cb=c.parentNode,cr=c.getBoundingClientRect(),br=cb.getBoundingClientRect();if(cr.left<br.left){cb.scrollLeft-=br.left-cr.left+8;}else if(cr.right>br.right){cb.scrollLeft+=cr.right-br.right+8;}}   /* bring the chosen name into view along its row, without moving the page */
 }
 function step(d){var i=SEQ.indexOf(state.sel);i=(i+d+SEQ.length)%SEQ.length;select(SEQ[i]);}
@@ -310,15 +324,11 @@ document.addEventListener('mouseover',function(ev){
 });
 $('pick').addEventListener('change',function(){if(EID[this.value]){select(this.value,{scroll:true});}});
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(/^(sen|mot)-/.test(h)){location.replace(BODYURL+'#'+h);return;}if(EID[h]&&h!==state.sel){select(h,{nohash:true});}});
-function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();}
-/* While the opening lines are still on screen the pinned plate starts lower, so it is made shorter by the same amount and never runs off the bottom. */
-function fitPlate(){
-  var st=document.documentElement.style;
-  if(isNarrow()){st.removeProperty('--p1h');return;}
-  var stick=document.querySelector('header.top').offsetHeight+$('tools').offsetHeight,top=Math.max(stick,$('duo').getBoundingClientRect().top);
-  st.setProperty('--p1h',Math.max(260,window.innerHeight-top-26)+'px');
-}
-var FITQ=false;window.addEventListener('scroll',function(){if(FITQ){return;}FITQ=true;(window.requestAnimationFrame||setTimeout)(function(){FITQ=false;fitPlate();});},{passive:true});
+function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();recTop();}
+/* The plate is no longer shrunk to the height of the screen: it keeps its size and moves with the page. */
+function fitPlate(){document.documentElement.style.removeProperty('--p1h');}
+var FITQ=false;window.addEventListener('scroll',function(){if(FITQ){return;}FITQ=true;(window.requestAnimationFrame||setTimeout)(function(){FITQ=false;recTop();});},{passive:true});
+$('record').addEventListener('scroll',recMore,{passive:true});
 function relayout(){toolh();if(paneMode()!==PMODE){buildPlate();}}
 window.addEventListener('resize',relayout);
 if(MQ&&MQ.addEventListener){MQ.addEventListener('change',relayout);}
