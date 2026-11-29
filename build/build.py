@@ -156,7 +156,7 @@ FIGPAGE={2:('fig-2','Penfield’s body map: label sequences compared','Fig. 2 of
          3:('fig-3','Penfield’s body map: measured positions','Fig. 3 of the body map. Positions from direct electrical stimulation in awake surgery and from group fMRI, in MNI space, with the table of values.')}
 def mapv(s):
     a=s.index('    <section class="panel" id="p2">'); b=s.index('</main>'); assert a<b
-    return one(s[:a]+s[b:],'data-fig="1"','data-fig="1" aria-current="page"')
+    return one(one(s[:a]+s[b:],'data-fig="1"','data-fig="1" aria-current="page"'),'<body>','<body class="fig1">')
 def figv(s,fl,n):
     a2=s.index('    <section class="panel" id="p2">'); a3=s.index('    <section class="panel" id="p3">'); b=s.index('</main>'); assert a2<a3<b
     s=s[:a3]+s[b:] if n==2 else s[:a2]+s[a3:]

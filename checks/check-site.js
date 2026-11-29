@@ -156,14 +156,15 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
   // in view above it, and Close or Esc puts it away. The figure toggle carries the chosen record to the other figures.
   for (const [tag, ctx] of [['desktop', DESK], ['laptop', { viewport: { width: 1288, height: 642 } }], ['tablet on its side', { viewport: { width: 1024, height: 768 }, hasTouch: true }], ['phone', PHONE]]) {
     const g = await (await browser.newContext(Object.assign({ reducedMotion: 'reduce' }, ctx))).newPage(); hook(g, 'figure record ' + tag);
-    for (const [u, fig, sel, pick] of [['/body/fig-2/', 'fig2', '#fig2 [data-id]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'rightmost']]) {
+    for (const [u, fig, sel, pick] of [['/body/', 'fig1', '#fig1 [data-id]', 'first'], ['/body/fig-2/', 'fig2', '#fig2 [data-id]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'rightmost']]) {
+      if (fig === 'fig1' && tag !== 'desktop' && tag !== 'laptop') continue; // on narrow screens Fig. 1 keeps its small pinned plate
       await g.goto(B + u); await g.waitForTimeout(500); await g.evaluate(() => window.scrollTo(0, 260)); await g.waitForTimeout(150);
       const r = await g.evaluate(async ([fig, sel, pick]) => {
         const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms)), wide = getComputedStyle(box).position === 'sticky';
         const shown = () => { const q = box.getBoundingClientRect(); return getComputedStyle(box).visibility === 'visible' && q.width > 200 && q.height > 150 && q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; };
         const title = () => (box.querySelector('h2') || {}).textContent || '';
-        const svg = document.querySelector('#' + fig + ' svg').getBoundingClientRect(), side = document.querySelector('#' + fig).parentNode.querySelector('.side').getBoundingClientRect(), q0 = box.getBoundingClientRect();
-        const o = { wide, before: shown(), first: title(), beside: q0.left >= svg.right - 1 && q0.left >= side.right - 1, under: side.top >= svg.bottom - 1, hash0: location.hash, fits: document.documentElement.scrollWidth <= innerWidth + 1 };
+        const sv = document.querySelector('#' + fig + ' svg'), svg = sv.getBoundingClientRect(), own = document.querySelector('#' + fig).parentNode.querySelector('.side'), side = (own || document.getElementById('key')).getBoundingClientRect(), q0 = box.getBoundingClientRect();
+        const o = { wide, scale: +(svg.width / sv.viewBox.baseVal.width).toFixed(2), before: shown(), first: title(), beside: q0.left >= svg.right - 1 && (!own || q0.left >= side.right - 1), under: side.top >= svg.bottom - 1, hash0: location.hash, fits: document.documentElement.scrollWidth <= innerWidth + 1 };
         const all = [...document.querySelectorAll(sel)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && !e.classList.contains('on'); });
         const el = pick === 'rightmost' ? all.reduce((a, e) => e.getBoundingClientRect().right > a.getBoundingClientRect().right ? e : a) : all[0];
         if (wide) { el.scrollIntoView({ block: 'center' }); await wait(150); }
@@ -174,7 +175,7 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
         if (!wide) { if (pick === 'rightmost') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } else { document.getElementById('rec-x').click(); } await wait(250); o.closed = !shown(); o.hashAfter = location.hash; }
         return o; }, [fig, sel, pick]);
       const wide = tag === 'desktop' || tag === 'laptop' || (tag === 'tablet on its side' && fig === 'fig2');
-      const ok = r.wide === wide && r.fits && r.open && r.clear && r.title.length > 1 && r.title !== r.first && r.path === u && r.hash0 === '' && /^#[a-z0-9-]+$/.test(r.hash) && r.links === ['/body/', '/body/fig-2/', '/body/fig-3/'].map(x => x + r.hash).join(' ') && r.under &&
+      const ok = r.wide === wide && (!wide || r.scale >= 0.75) && r.fits && r.open && r.clear && r.title.length > 1 && r.title !== r.first && r.path === u && r.hash0 === '' && /^#[a-z0-9-]+$/.test(r.hash) && r.links === ['/body/', '/body/fig-2/', '/body/fig-3/'].map(x => x + r.hash).join(' ') && r.under &&
         (wide ? r.before && r.first === 'Thumb' && r.beside && r.moved === 0 : !r.before && r.closed && r.hashAfter === '');
       check(ok, tag + ' ' + u + ' ' + pick + ' mark: the record is beside the figure, the notes under it, and a choice stays on the page (' + JSON.stringify(r) + ')');
     }
@@ -217,14 +218,14 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
     await m.context().close();
   }
 
-  // 12. Both maps open the same way: opening lines and a start row above the tool bar, with the whole plate on the first
-  //     screen. The text pages share one layout: a title, sections in boxes, and on About the two maps as pictures.
+  // 12. Both maps open the same way: opening lines and a start row above the tool bar. The experience map fits its plate
+  //     to the first screen; the body map's Fig. 1 keeps its full size, as its Figs 2 and 3 do, and starts on that screen. The text pages share one layout: a title, sections in boxes, and on About the two maps as pictures.
   const o = await (await browser.newContext(DESK)).newPage(); hook(o, 'openings');
   for (const u of ['/#map', '/body/']) {
     await o.goto(B + u); await o.waitForTimeout(600);
     const i = await o.evaluate(() => { const l = document.getElementById('lede'), t = document.getElementById('tools'), p = document.getElementById('p1').getBoundingClientRect(), h = document.querySelector('header.top').getBoundingClientRect();
-      return { lede: !!l && l.textContent.length > 200, gap: Math.round(l.getBoundingClientRect().top - h.bottom), order: l.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, starts: l.querySelectorAll('.try a[data-id]').length, fits: p.bottom <= innerHeight + 1 && p.height > 300 }; });
-    check(i.lede && Math.abs(i.gap) < 4 && i.order && i.starts >= 5 && i.fits, 'desktop ' + u + ' opens on its opening lines, start row and tool bar, with the whole plate on screen (' + JSON.stringify(i) + ')');
+      return { lede: !!l && l.textContent.length > 200, gap: Math.round(l.getBoundingClientRect().top - h.bottom), order: l.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, starts: l.querySelectorAll('.try a[data-id]').length, fits: p.bottom <= innerHeight + 1 && p.height > 300, begins: p.top < innerHeight - 250, svgw: Math.round(document.querySelector('#fig1 svg').getBoundingClientRect().width) }; });
+    check(i.lede && Math.abs(i.gap) < 4 && i.order && i.starts >= 5 && (u === '/body/' ? i.begins && i.svgw >= 750 : i.fits), 'desktop ' + u + ' opens on its opening lines, start row and tool bar, ' + (u === '/body/' ? 'with the plate at full size starting on the first screen' : 'with the whole plate on screen') + ' (' + JSON.stringify(i) + ')');
   }
   await o.goto(B + '/body/'); await o.waitForTimeout(500); await o.click('.lede .try a[data-id="sen-tongue"]'); await o.waitForTimeout(700);
   const bt = await o.evaluate(() => ({ rec: document.querySelector('#record h2').textContent, y: Math.round(pageYOffset), on: document.querySelector('.lede .try a.on').textContent }));

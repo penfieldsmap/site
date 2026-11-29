@@ -283,6 +283,16 @@ body.figs .duo .side{max-width:none}
   body.figs .duo .side{columns:2 280px;column-gap:28px}
   body.figs .duo .side p,body.figs .duo .side li{break-inside:avoid}
 }
+/* Fig. 1 likewise: the plate at its full size, moving with the page, and the record in its own column. (Narrow screens keep the small pinned plate.) */
+@media (min-width:1021px){
+  body.fig1 .duo{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,560px)}
+  body.fig1 #p1{position:static;height:auto;display:block}
+  body.fig1 #p1 .pbody{display:block;padding:12px 16px 13px}
+  body.fig1 #fig1{max-width:max(760px,calc((100vh - 230px)*1.098));overflow:visible}
+  body.fig1 #fig1 svg{height:auto}
+  body.fig1 #record{position:sticky;top:calc(var(--headh) + var(--toolh));max-height:calc(100vh - var(--rectop,calc(var(--headh) + var(--toolh))) - 26px);overflow:auto;background:var(--bg)}
+  body.fig1 #record.more::after{content:"";display:block;position:sticky;bottom:0;height:30px;margin-top:-30px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+}
 @media (min-width:1180px){
   body.fig3 .duo{grid-template-columns:minmax(0,1fr) clamp(372px,30vw,480px)}
   body.fig3 .duo>.panel{border-right:1px solid var(--ink)}
@@ -303,7 +313,7 @@ body.figs .duo .side{max-width:none}
   body.fig3 .rec-bar{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2;max-width:none;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink)}
 }
 @media (min-width:1021px) and (max-width:1179px){body.fig3 #record{bottom:26px}}
-@media print{body.figs #record{position:static;max-height:none;height:auto;overflow:visible;visibility:visible;transform:none;border:0}body.figs #record.more::after,body.figs .rec-bar{display:none}}
+@media print{body.figs #record,body.fig1 #record{position:static;max-height:none;height:auto;overflow:visible;visibility:visible;transform:none;border:0}body.figs #record.more::after,body.fig1 #record.more::after,body.figs .rec-bar{display:none}}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 /* opening lines of the home page */
@@ -613,7 +623,7 @@ function H(tag,attrs,kids){
 }
 function $(id){return document.getElementById(id);}
 /* The figures page shows Figs 2 and 3 only. A label or point chosen there opens its record on the body map. */
-var FIGS=document.body.classList.contains('figs'),BODYURL='@BODY@',FIG2URL='@FIGTWO@',BPRE='@BPRE@',XSUF='@XSUF@';
+var FIGS=document.body.classList.contains('figs'),PANE=FIGS||document.body.classList.contains('fig1'),BODYURL='@BODY@',FIG2URL='@FIGTWO@',BPRE='@BPRE@',XSUF='@XSUF@';
 /* Permanent addresses of the record pages, under /body/. They are printed elsewhere: never change the scheme. */
 var GSLUG={'foot':'foot','ie-sup':'inter-effector-superior','hand':'hand','ie-mid':'inter-effector-middle','mouth':'mouth','ie-inf':'inter-effector-inferior'};
 function recPath(id){var m=/^(sen|mot|g)-(.+)$/.exec(id);if(!m){return '';}return (m[1]==='sen'?'sensory/':m[1]==='mot'?'motor/':'2023/')+(m[1]==='g'?(GSLUG[m[2]]||m[2]):m[2]);}
@@ -1593,6 +1603,14 @@ function mark(){
 /* After a choice the page moves only if it has to: when the figure is not in view, or when the start of the record has been
    scrolled past. It then comes back to rest with the figure and the record in view. */
 function glide(y){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{window.scrollTo({top:y,behavior:still?'auto':'smooth'});}catch(x){window.scrollTo(0,y);}}
+/* Wide screens: the plate moves with the page and the record has its own column, so a choice leaves the page where it is.
+   Only when that block is off the screen altogether (a choice made from the tool bar far down the page) does the page go back to it. */
+function settleWide(){
+  var hd=document.querySelector('header.top').offsetHeight,head=hd+$('tools').offsetHeight,q=$('duo').getBoundingClientRect();
+  if(q.bottom>head+160&&q.top<window.innerHeight-200){return;}
+  var m=$('map'),y=q.top+window.pageYOffset-head;
+  glide(Math.max(0,m?Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-hd):y));
+}
 function settle(){
   var head=document.querySelector('header.top').offsetHeight,top=$('duo').getBoundingClientRect().top,y=top+window.pageYOffset-head-(isNarrow()?0:$('tools').offsetHeight);
   if(!(window.pageYOffset>y+2)&&!(top>window.innerHeight-(isNarrow()?140:260))){return;}
@@ -1604,7 +1622,7 @@ function settle(){
 var LASTT=null,KBD=false,recFrom=null,SHEETQ=window.matchMedia?window.matchMedia(document.body.classList.contains('fig3')?'(max-width:1179px)':'(max-width:1020px)'):null;
 function isSheet(){return !!SHEETQ&&SHEETQ.matches;}
 function recTop(){
-  if(!FIGS){return;}
+  if(!PANE){return;}
   var v=Math.max(document.querySelector('header.top').offsetHeight,Math.round($('tools').getBoundingClientRect().bottom))+'px',st=document.documentElement.style;
   if(st.getPropertyValue('--rectop')!==v){st.setProperty('--rectop',v);}
   recMore();
@@ -1629,7 +1647,7 @@ function showRec(id){
 }
 /* The record column scrolls on its own when the record is longer than the screen; a fade at its foot says there is more. */
 function recMore(){
-  var box=$('record');if(!FIGS||!box){return;}
+  var box=$('record');if(!PANE||!box){return;}
   box.classList.toggle('more',!isSheet()&&box.scrollHeight-box.scrollTop-box.clientHeight>12);
 }
 /* The Fig. 1 / Fig. 2 / Fig. 3 toggle carries the chosen record, so the same record opens on the other figure. */
@@ -1674,7 +1692,7 @@ function select(id,opt){
   renderRecord(id);mark();$('mnow').textContent=r.long;
   if(!opt.nohash){try{if(location.hash.slice(1)!==id){location.hash=id;}}catch(e){}}
   figLinks();
-  settle();
+  if(isNarrow()){settle();}else{$('record').scrollTop=0;recTop();settleWide();}
   centre();
 }
 function step(d){
@@ -1781,12 +1799,8 @@ $('find').addEventListener('input',applyFind);
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(REG[h]&&h!==state.sel){select(h,{nohash:true});}figLinks();});
 function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();recTop();}
 /* While the opening lines are still on screen the pinned plate starts lower, so it is made shorter by the same amount and never runs off the bottom. */
-function fitPlate(){
-  var st=document.documentElement.style;
-  if(FIGS||isNarrow()){st.removeProperty('--p1h');return;}
-  var stick=document.querySelector('header.top').offsetHeight+$('tools').offsetHeight,top=Math.max(stick,$('duo').getBoundingClientRect().top);
-  st.setProperty('--p1h',Math.max(260,window.innerHeight-top-26)+'px');
-}
+/* The plate is no longer shrunk to the height of the screen: it keeps its size and moves with the page. */
+function fitPlate(){document.documentElement.style.removeProperty('--p1h');}
 var FITQ=false;window.addEventListener('scroll',function(){if(FITQ){return;}FITQ=true;(window.requestAnimationFrame||setTimeout)(function(){FITQ=false;fitPlate();recTop();});},{passive:true});
 window.addEventListener('resize',toolh);
 document.querySelector('nav.menu').addEventListener('click',function(ev){var a=ev.target.closest?ev.target.closest('a'):null;if(!a){return;}var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'&&h.length>1){ev.preventDefault();var el=$(h.slice(1));if(el){el.scrollIntoView({block:'start'});}}});
@@ -1825,7 +1839,7 @@ buildKey();buildSection();buildCompare();buildCoords();toolh();
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(toolh);}
 var h0='';try{h0=location.hash.slice(1);}catch(e){}
 if(FIGS){syncButtons();$('status').textContent='Point at a cell or data point for a readout. Select one to open its record.';recTop();if(REG[h0]){openRec(h0);}else{showRec('sen-thumb');}$('record').addEventListener('scroll',recMore,{passive:true});}
-else{select(REG[h0]?h0:'sen-thumb',{nohash:true});syncButtons();centre();}
+else{select(REG[h0]?h0:'sen-thumb',{nohash:true});syncButtons();centre();$('record').addEventListener('scroll',recMore,{passive:true});}
 })();
 </script>
 </body>

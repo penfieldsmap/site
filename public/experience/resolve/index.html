@@ -312,6 +312,16 @@ body.figs .duo .side{max-width:none}
   body.figs .duo .side{columns:2 280px;column-gap:28px}
   body.figs .duo .side p,body.figs .duo .side li{break-inside:avoid}
 }
+/* Fig. 1 likewise: the plate at its full size, moving with the page, and the record in its own column. (Narrow screens keep the small pinned plate.) */
+@media (min-width:1021px){
+  body.fig1 .duo{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,560px)}
+  body.fig1 #p1{position:static;height:auto;display:block}
+  body.fig1 #p1 .pbody{display:block;padding:12px 16px 13px}
+  body.fig1 #fig1{max-width:max(760px,calc((100vh - 230px)*1.098));overflow:visible}
+  body.fig1 #fig1 svg{height:auto}
+  body.fig1 #record{position:sticky;top:calc(var(--headh) + var(--toolh));max-height:calc(100vh - var(--rectop,calc(var(--headh) + var(--toolh))) - 26px);overflow:auto;background:var(--bg)}
+  body.fig1 #record.more::after{content:"";display:block;position:sticky;bottom:0;height:30px;margin-top:-30px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+}
 @media (min-width:1180px){
   body.fig3 .duo{grid-template-columns:minmax(0,1fr) clamp(372px,30vw,480px)}
   body.fig3 .duo>.panel{border-right:1px solid var(--ink)}
@@ -332,7 +342,7 @@ body.figs .duo .side{max-width:none}
   body.fig3 .rec-bar{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2;max-width:none;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink)}
 }
 @media (min-width:1021px) and (max-width:1179px){body.fig3 #record{bottom:26px}}
-@media print{body.figs #record{position:static;max-height:none;height:auto;overflow:visible;visibility:visible;transform:none;border:0}body.figs #record.more::after,body.figs .rec-bar{display:none}}
+@media print{body.figs #record,body.fig1 #record{position:static;max-height:none;height:auto;overflow:visible;visibility:visible;transform:none;border:0}body.figs #record.more::after,body.fig1 #record.more::after,body.figs .rec-bar{display:none}}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 /* opening lines of the home page */
