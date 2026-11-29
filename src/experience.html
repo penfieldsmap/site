@@ -48,7 +48,7 @@
 .bodylink .blk{font-size:10.5px;font-style:italic;fill:var(--ink2)}
 .bodylink .ptr2{stroke:var(--ink2);stroke-width:.7;fill:none}
 .elab{cursor:pointer;outline:none}
-.elab .lab{font-size:13.5px;fill:var(--link);text-decoration:underline;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
+.elab .lab{font-size:13.5px;fill:var(--lc,var(--link));text-decoration:underline;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
 .elab .lead{stroke:var(--ink);stroke-width:.7;fill:none}
 .elab .dot{fill:var(--ink)}
 .elab.on .lab{font-weight:700;fill:var(--ink);text-decoration:none}
@@ -56,6 +56,15 @@
 .elab:hover .lab,.elab:focus-visible .lab{fill:var(--ink)}
 #fig1.fitm .labs,#fig1.fitm .anat.lbl,#fig1.fitm .bodylink{display:none}
 .chips{display:none}
+/* the three layers are tick boxes: each one shows or hides its names and regions on the plate, and its box carries the layer's colour */
+.ticks button{display:inline-flex;align-items:center;gap:6px;margin:0 6px 0 0}
+.ticks button:last-child{margin-right:0}
+.ticks .tk{flex:none;position:relative;width:11px;height:11px;border:1px solid var(--ink);background:var(--plate)}
+.ticks button[aria-checked="true"] .tk{background:var(--lc)}
+.ticks button[aria-checked="true"] .tk::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6.5px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(40deg)}
+.ticks button[aria-checked="false"]{color:var(--ink2)}
+.mbar .ticks button{gap:5px;margin-right:4px;padding-left:8px;padding-right:8px;white-space:nowrap}
+.mbar .ticks~.mnow{display:none}
 .who{font-weight:400;font-style:italic}
 .none.plain2{font-style:normal}
 .bar .bk{font-size:12px;fill:var(--ink)}
@@ -70,7 +79,7 @@ dl.series dd{margin:0;text-align:right;font-variant-numeric:tabular-nums lining-
   #tools,.lede .try{display:none}
   .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--bg);border-top:1px solid var(--ink);scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;border:1px solid var(--ink);background:var(--plate);padding:7px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .chip{flex:0 0 auto;border:1px solid var(--ink);border-left:4px solid var(--lc,var(--ink));background:var(--plate);padding:7px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
   .chip.on{background:var(--ink);color:var(--plate)}
   .mbar .seg2 button{padding:5px 8px}
 }
@@ -178,11 +187,11 @@ html.plate-off .tp{display:none}
 
 <div class="tools" id="tools">
   <span class="grp g-strip">
-    <span class="lbl" id="lblg">Layer</span>
-    <span class="seg2" role="group" aria-labelledby="lblg">
-      <button type="button" id="btn-R" data-g="R" aria-pressed="true">Memory-like experiences</button>
-      <button type="button" id="btn-I" data-g="I" aria-pressed="false">The present, altered</button>
-      <button type="button" id="btn-L" data-g="L" aria-pressed="false">Later work on feeling</button>
+    <span class="lbl" id="lblg">Layers</span>
+    <span class="seg2 ticks" role="group" aria-labelledby="lblg">
+      <button type="button" id="btn-R" data-g="R" role="checkbox" aria-checked="true" style="--lc:#285192"><i class="tk" aria-hidden="true"></i>Memory-like experiences</button>
+      <button type="button" id="btn-I" data-g="I" role="checkbox" aria-checked="true" style="--lc:#c2761b"><i class="tk" aria-hidden="true"></i>The present, altered</button>
+      <button type="button" id="btn-L" data-g="L" role="checkbox" aria-checked="true" style="--lc:#037b5f"><i class="tk" aria-hidden="true"></i>Later work on feeling</button>
     </span>
   </span>
   <span class="grp">
@@ -194,13 +203,13 @@ html.plate-off .tp{display:none}
 <main>
   <div class="duo" id="duo">
     <section class="panel" id="p1">
-      <h2><b>Fig. 1.</b> <span id="f1t"></span> <span class="hint">Click a name or a shaded region to open its record.</span></h2>
+      <h2><b>Fig. 1.</b> <span id="f1t">Side view of one hemisphere, front to the left.</span> <span class="hint">Click a name or a shaded region to open its record.</span></h2>
       <div class="pbody">
         <div class="mbar" id="mbar">
-          <span class="seg2" role="group" aria-label="Layer shown">
-            <button type="button" id="m-R" data-g="R" aria-pressed="true">Memory-like</button>
-            <button type="button" id="m-I" data-g="I" aria-pressed="false">Altered</button>
-            <button type="button" id="m-L" data-g="L" aria-pressed="false">Later</button>
+          <span class="seg2 ticks" role="group" aria-label="Layers shown">
+            <button type="button" id="m-R" data-g="R" role="checkbox" aria-checked="true" style="--lc:#285192"><i class="tk" aria-hidden="true"></i>Memory-like</button>
+            <button type="button" id="m-I" data-g="I" role="checkbox" aria-checked="true" style="--lc:#c2761b"><i class="tk" aria-hidden="true"></i>Altered</button>
+            <button type="button" id="m-L" data-g="L" role="checkbox" aria-checked="true" style="--lc:#037b5f"><i class="tk" aria-hidden="true"></i>Later</button>
           </span>
           <span class="mnow" id="mnow"></span>
           <span class="seg2" role="group" aria-label="Step through the records">

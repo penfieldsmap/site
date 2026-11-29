@@ -476,7 +476,7 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 .bodylink .blk{font-size:10.5px;font-style:italic;fill:var(--ink2)}
 .bodylink .ptr2{stroke:var(--ink2);stroke-width:.7;fill:none}
 .elab{cursor:pointer;outline:none}
-.elab .lab{font-size:13.5px;fill:var(--link);text-decoration:underline;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
+.elab .lab{font-size:13.5px;fill:var(--lc,var(--link));text-decoration:underline;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
 .elab .lead{stroke:var(--ink);stroke-width:.7;fill:none}
 .elab .dot{fill:var(--ink)}
 .elab.on .lab{font-weight:700;fill:var(--ink);text-decoration:none}
@@ -484,6 +484,15 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 .elab:hover .lab,.elab:focus-visible .lab{fill:var(--ink)}
 #fig1.fitm .labs,#fig1.fitm .anat.lbl,#fig1.fitm .bodylink{display:none}
 .chips{display:none}
+/* the three layers are tick boxes: each one shows or hides its names and regions on the plate, and its box carries the layer's colour */
+.ticks button{display:inline-flex;align-items:center;gap:6px;margin:0 6px 0 0}
+.ticks button:last-child{margin-right:0}
+.ticks .tk{flex:none;position:relative;width:11px;height:11px;border:1px solid var(--ink);background:var(--plate)}
+.ticks button[aria-checked="true"] .tk{background:var(--lc)}
+.ticks button[aria-checked="true"] .tk::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6.5px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(40deg)}
+.ticks button[aria-checked="false"]{color:var(--ink2)}
+.mbar .ticks button{gap:5px;margin-right:4px;padding-left:8px;padding-right:8px;white-space:nowrap}
+.mbar .ticks~.mnow{display:none}
 .who{font-weight:400;font-style:italic}
 .none.plain2{font-style:normal}
 .bar .bk{font-size:12px;fill:var(--ink)}
@@ -498,7 +507,7 @@ dl.series dd{margin:0;text-align:right;font-variant-numeric:tabular-nums lining-
   #tools,.lede .try{display:none}
   .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--bg);border-top:1px solid var(--ink);scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;border:1px solid var(--ink);background:var(--plate);padding:7px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .chip{flex:0 0 auto;border:1px solid var(--ink);border-left:4px solid var(--lc,var(--ink));background:var(--plate);padding:7px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
   .chip.on{background:var(--ink);color:var(--plate)}
   .mbar .seg2 button{padding:5px 8px}
 }
@@ -618,11 +627,11 @@ html.plate-off .tp{display:none}
 
 <div class="tools" id="tools">
   <span class="grp g-strip">
-    <span class="lbl" id="lblg">Layer</span>
-    <span class="seg2" role="group" aria-labelledby="lblg">
-      <button type="button" id="btn-R" data-g="R" aria-pressed="true">Memory-like experiences</button>
-      <button type="button" id="btn-I" data-g="I" aria-pressed="false">The present, altered</button>
-      <button type="button" id="btn-L" data-g="L" aria-pressed="false">Later work on feeling</button>
+    <span class="lbl" id="lblg">Layers</span>
+    <span class="seg2 ticks" role="group" aria-labelledby="lblg">
+      <button type="button" id="btn-R" data-g="R" role="checkbox" aria-checked="true" style="--lc:#285192"><i class="tk" aria-hidden="true"></i>Memory-like experiences</button>
+      <button type="button" id="btn-I" data-g="I" role="checkbox" aria-checked="true" style="--lc:#c2761b"><i class="tk" aria-hidden="true"></i>The present, altered</button>
+      <button type="button" id="btn-L" data-g="L" role="checkbox" aria-checked="true" style="--lc:#037b5f"><i class="tk" aria-hidden="true"></i>Later work on feeling</button>
     </span>
   </span>
   <span class="grp">
@@ -634,13 +643,13 @@ html.plate-off .tp{display:none}
 <main>
   <div class="duo" id="duo">
     <section class="panel" id="p1">
-      <h2><b>Fig. 1.</b> <span id="f1t"></span> <span class="hint">Click a name or a shaded region to open its record.</span></h2>
+      <h2><b>Fig. 1.</b> <span id="f1t">Side view of one hemisphere, front to the left.</span> <span class="hint">Click a name or a shaded region to open its record.</span></h2>
       <div class="pbody">
         <div class="mbar" id="mbar">
-          <span class="seg2" role="group" aria-label="Layer shown">
-            <button type="button" id="m-R" data-g="R" aria-pressed="true">Memory-like</button>
-            <button type="button" id="m-I" data-g="I" aria-pressed="false">Altered</button>
-            <button type="button" id="m-L" data-g="L" aria-pressed="false">Later</button>
+          <span class="seg2 ticks" role="group" aria-label="Layers shown">
+            <button type="button" id="m-R" data-g="R" role="checkbox" aria-checked="true" style="--lc:#285192"><i class="tk" aria-hidden="true"></i>Memory-like</button>
+            <button type="button" id="m-I" data-g="I" role="checkbox" aria-checked="true" style="--lc:#c2761b"><i class="tk" aria-hidden="true"></i>Altered</button>
+            <button type="button" id="m-L" data-g="L" role="checkbox" aria-checked="true" style="--lc:#037b5f"><i class="tk" aria-hidden="true"></i>Later</button>
           </span>
           <span class="mnow" id="mnow"></span>
           <span class="seg2" role="group" aria-label="Step through the records">
@@ -996,7 +1005,8 @@ function r1(v){return Math.round(v*10)/10;}
 var EID={},GK={},SEQ=[];
 ENTRIES.forEach(function(e){EID[e.id]=e;SEQ.push(e.id);});
 GROUPS.forEach(function(g){GK[g.k]=g;});
-var state={sel:null,g:'R'};
+GK.I.tc='#8f5510';   /* the ochre of the second layer, darkened so that small lettering in it reads on the plate */
+var state={sel:null,g:'R',on:{R:true,I:true,L:true}};   /* on: the layers drawn on the plate, all three from the start */
 var MQ=window.matchMedia?window.matchMedia('(max-width:1020px)'):null;
 function isNarrow(){return !!(MQ&&MQ.matches);}
 function paneSmall(){return isNarrow()&&$('fig1').clientWidth<560;}
@@ -1063,10 +1073,15 @@ var ZONES={
 var ZNAME={t1:'first temporal convolution, side',t2:'second temporal convolution',t3:'third temporal convolution',tpo:'back of the temporal lobe, toward the occipital lobe',ang:'angular gyrus',lofc:'lateral orbitofrontal cortex',sma:'supplementary motor area',sup:'upper surface of the first temporal convolution, inside the fissure',inf:'under surface of the temporal lobe',hip:'hippocampus (deep)',rhi:'rhinal cortex (inner face)',ppa:'parahippocampal cortex (under surface)',ffa:'fusiform gyrus (under surface)',pacc:'anterior cingulate cortex, in front of the corpus callosum (inner face)',amcc:'anterior midcingulate cortex (inner face)',scc:'subcallosal cingulate (inner face)',amy:'amygdala (deep)',dai:'front of the insula (deep in the fissure)',nac:'nucleus accumbens (deep)'};
 var BASE={R:['sup'],I:['sup'],L:['pacc','amcc','scc','dai','nac']};
 var LP={
-  voices:{x:216,y:584,tx:300,ty:372},music:{x:316,y:584,tx:372,ty:356},both:{x:446,y:584,tx:440,ty:332},flash:{x:236,y:616,tx:330,ty:424},scenes:{x:566,y:616,tx:618,ty:340},
-  familiar:{x:190,y:584,tx:300,ty:428},csound:{x:336,y:584,tx:392,ty:350},csight:{x:480,y:584,tx:500,ty:384},fear:{x:290,y:616,tx:350,ty:462},lonely:{x:430,y:616,tx:452,ty:446},
+  voices:{x:189,y:577,tx:300,ty:372},fear:{x:322,y:577,tx:350,ty:462},music:{x:372,y:577,tx:372,ty:356},lonely:{x:447,y:577,tx:452,ty:446},csight:{x:557,y:577,tx:500,ty:384},
+  flash:{x:293,y:600,tx:330,ty:424},both:{x:499,y:600,tx:440,ty:332},scenes:{x:649,y:600,tx:618,ty:340},
+  familiar:{x:207,y:623,tx:300,ty:428},csound:{x:403,y:623,tx:392,ty:350},
   laughter:{x:120,y:-36,tx:188,ty:268},drive:{x:262,y:-36,tx:276,ty:180},oob:{x:620,y:-36,tx:604,ty:240},mood:{x:112,y:440,tx:160,ty:356},wanting:{x:134,y:480,tx:270,ty:336},bliss:{x:160,y:520,tx:322,ty:329}
 };
+/* which layers use a region, and the colour a region takes: that of the chosen record while it is chosen, otherwise that of the first layer shown that uses it */
+var ZG={};ENTRIES.forEach(function(e){e.z.concat(e.z2||[]).forEach(function(z){(ZG[z]=ZG[z]||{})[e.g]=1;});});
+function zcol(z){var e=EID[state.sel],k=['R','I','L'],i;if(e&&state.on[e.g]&&(e.z.indexOf(z)>=0||(e.z2||[]).indexOf(z)>=0)){return GK[e.g].c;}for(i=0;i<3;i++){if(state.on[k[i]]&&ZG[z]&&ZG[z][k[i]]){return GK[k[i]].c;}}return GK[state.g].c;}
+function zshown(z){var k;for(k in state.on){if(state.on[k]&&ZG[z]&&ZG[z][k]){return true;}}return false;}
 
 function zel(id,parent){
   var z=ZONES[id],g=S('g',{'class':'zn'+(z.ph?' ph':'')+(z.ol?' ol':''),'data-z':id,tabindex:'-1'},parent),d;
@@ -1089,25 +1104,25 @@ function buildPlate(){
   var wrap=$('fig1'),small=paneSmall(),g=GK[state.g],i,k;
   wrap.innerHTML='';wrap.classList.toggle('fitm',small);PMODE=paneMode();
   var svg=S('svg',{viewBox:small?'56 28 638 530':'30 -70 700 700',role:'img','aria-label':'Side view of one cerebral hemisphere with the regions named in the records'},wrap);
-  svg.style.setProperty('--gc',g.c);
   var an=S('g',{'class':'anat'},svg);
   S('path',{d:area([[[516,446],[532,486],[566,514],[610,524],[650,510],[674,478],[680,438],[664,402],[636,386]]]),'class':'cbl'},an);
   S('path',{d:'M468 452 C472 486 480 516 492 550 L530 550 C524 516 520 488 522 450 Z','class':'stem'},an);
   S('path',{d:open(OUT)+' Z','class':'hemi'},an);
   S('path',{d:area([PRCS,rev(POCS),[[440,46],[402,42],[370,44]]]),'class':'strip'},an);
   var zg=S('g',{'class':'zones'},svg),shown={};
-  ['t1','t2','t3','tpo','ang','lofc','sma'].forEach(function(id){zel(id,zg);shown[id]=1;});
+  ['t1','t2','t3','tpo','ang','lofc','sma'].forEach(function(id){if(zshown(id)){zel(id,zg);shown[id]=1;}});
   var sl=S('g',{'class':'anat sul'},svg);
   [SYL,STS,ITS,CS,PRCS,POCS].forEach(function(p,n){S('path',{d:open(p),'class':n===0?'fis':(n===3?'cs':null)},sl);});
   MINOR.forEach(function(p){S('path',{d:open(p),'class':'fine'},sl);});
   S('path',{d:open(OUT)+' Z','class':'out'},sl);
-  if(state.g==='L'){
+  if(state.on.L){
     S('path',{d:open(CING),'class':'ctx','stroke-width':22},sl);S('path',{d:open(CING),'class':'ctxb','stroke-width':19.8},sl);
     S('ellipse',{cx:380,cy:318,rx:72,ry:22,transform:'rotate(-18 380 318)','class':'ctxe'},sl);
   }
   var pg=S('g',{'class':'zones deep'},svg);
-  var need=BASE[state.g].slice(),e=EID[state.sel];
-  if(e){e.z.concat(e.z2||[]).forEach(function(id){if(need.indexOf(id)<0){need.push(id);}});}
+  var need=[],e=EID[state.sel];
+  ['R','I','L'].forEach(function(k){if(state.on[k]){BASE[k].forEach(function(id){if(need.indexOf(id)<0){need.push(id);}});}});
+  if(e&&state.on[e.g]){e.z.concat(e.z2||[]).forEach(function(id){if(need.indexOf(id)<0){need.push(id);}});}
   need.forEach(function(id){if(!shown[id]&&ZONES[id]){zel(id,pg);shown[id]=1;}});
   if(shown.sup){S('ellipse',{cx:452,cy:305,rx:12,ry:4.4,transform:'rotate(-20 452 305)','class':'hes'},pg);}
   /* anatomy lettering, large panes only */
@@ -1123,9 +1138,10 @@ function buildPlate(){
   /* entry labels */
   var lg=S('g',{'class':'labs'},svg);
   ENTRIES.forEach(function(en){
-    if(en.g!==state.g){return;}
+    if(!state.on[en.g]){return;}
     var p=LP[en.id];if(!p){return;}
     var up=p.y<p.ty,a=S('g',{'class':'elab','data-id':en.id,tabindex:'0',role:'button','aria-label':en.l},lg);
+    a.style.setProperty('--lc',GK[en.g].tc||GK[en.g].c);
     S('path',{d:'M'+p.x+' '+(up?p.y+6:p.y-13)+' L'+p.tx+' '+p.ty,'class':'lead'},a);
     S('circle',{cx:p.tx,cy:p.ty,r:2.2,'class':'dot'},a);
     txt(p.x,p.y,en.lab,'lab',a,'middle');
@@ -1136,11 +1152,12 @@ function mark(){
   var e=EID[state.sel],on={},on2={},i,els;
   if(e){e.z.forEach(function(z){on[z]=1;});(e.z2||[]).forEach(function(z){on2[z]=1;});}
   els=document.querySelectorAll('#fig1 .zn');
-  for(i=0;i<els.length;i++){var z=els[i].getAttribute('data-z');els[i].classList.toggle('on',!!on[z]);els[i].classList.toggle('on2',!!on2[z]&&!on[z]);}
+  var live=e&&state.on[e.g];
+  for(i=0;i<els.length;i++){var z=els[i].getAttribute('data-z');els[i].classList.toggle('on',!!live&&!!on[z]);els[i].classList.toggle('on2',!!live&&!!on2[z]&&!on[z]);els[i].style.setProperty('--gc',zcol(z));}
   els=document.querySelectorAll('[data-id]');
   for(i=0;i<els.length;i++){els[i].classList.toggle('on',els[i].getAttribute('data-id')===state.sel);}
   var b=['R','I','L'];
-  b.forEach(function(k){['btn-','m-'].forEach(function(pre){var x=$(pre+k);if(x){x.setAttribute('aria-pressed',state.g===k?'true':'false');}});});
+  b.forEach(function(k){['btn-','m-'].forEach(function(pre){var x=$(pre+k);if(x){x.setAttribute('aria-checked',state.on[k]?'true':'false');}});});
   if($('pick')){$('pick').value=state.sel||'';}
 }
 
@@ -1216,18 +1233,21 @@ function recTop(){
 }
 function select(id,opt){
   opt=opt||{};var e=EID[id];if(!e){return;}
-  var regroup=e.g!==state.g;state.sel=id;state.g=e.g;
+  var regroup=e.g!==state.g;state.sel=id;state.g=e.g;state.on[e.g]=true;   /* choosing a record from a layer that is off turns that layer on */
   buildPlate();buildChips();renderRecord();
-  $('f1t').textContent=GK[e.g].l+'. Side view of one hemisphere, front to the left.';
   if($('mnow')){$('mnow').textContent=e.lab;}
   if(!opt.nohash){try{if(location.hash.slice(1)!==id){history.replaceState(null,'','#'+id);}}catch(x){}}
   if(isNarrow()){if(!opt.noscroll){settle();}}else{$('record').scrollTop=0;recTop();if(!opt.noscroll){settleWide();}}
   var c=document.querySelector('#chips .on');if(c&&regroup===false){var cb=c.parentNode,cr=c.getBoundingClientRect(),br=cb.getBoundingClientRect();if(cr.left<br.left){cb.scrollLeft-=br.left-cr.left+8;}else if(cr.right>br.right){cb.scrollLeft+=cr.right-br.right+8;}}   /* bring the chosen name into view along its row, without moving the page */
 }
-function step(d){var i=SEQ.indexOf(state.sel);i=(i+d+SEQ.length)%SEQ.length;select(SEQ[i]);}
-function setGroup(k){if(k===state.g){return;}var f=ENTRIES.filter(function(x){return x.g===k;})[0];if(f){select(f.id);}}
+function step(d){var q=SEQ.filter(function(id){return state.on[EID[id].g];});if(!q.length){q=SEQ;}var i=q.indexOf(state.sel);i=i<0?(d>0?0:q.length-1):(i+d+q.length)%q.length;select(q[i]);}
+/* a tick box: show or hide one layer on the plate. The open record stays as it is. */
+function setLayer(k,on){if(!GK[k]){return;}state.on[k]=on;buildPlate();buildChips();}
+function setLayers(list){['R','I','L'].forEach(function(k){state.on[k]=list.indexOf(k)>=0;});buildPlate();buildChips();}
+/* the records a region belongs to, among the layers shown: those that shade it first, then those that only outline it */
+function zrecs(z){var a=ENTRIES.filter(function(x){return state.on[x.g]&&x.z.indexOf(z)>=0;}),b=ENTRIES.filter(function(x){return state.on[x.g]&&(x.z2||[]).indexOf(z)>=0;});return a.concat(b);}
 function pickZone(z){
-  var c=ENTRIES.filter(function(x){return x.g===state.g&&(x.z.indexOf(z)>=0||(x.z2||[]).indexOf(z)>=0);});
+  var c=zrecs(z);
   if(!c.length){c=ENTRIES.filter(function(x){return x.z.indexOf(z)>=0;});}
   if(!c.length){return;}
   var i=-1,j;for(j=0;j<c.length;j++){if(c[j].id===state.sel){i=j;}}
@@ -1235,7 +1255,7 @@ function pickZone(z){
 }
 function buildChips(){
   var c=$('chips');c.innerHTML='';
-  ENTRIES.forEach(function(e){if(e.g===state.g){var b=H('button','chip'+(e.id===state.sel?' on':''),esc(e.lab),c);b.type='button';b.setAttribute('data-id',e.id);}});
+  ENTRIES.forEach(function(e){if(state.on[e.g]){var b=H('button','chip'+(e.id===state.sel?' on':''),esc(e.lab),c);b.type='button';b.setAttribute('data-id',e.id);b.style.setProperty('--lc',GK[e.g].c);}});
 }
 
 /* ---------- key, chart, references ---------- */
@@ -1289,7 +1309,7 @@ document.addEventListener('click',function(ev){
   var b=t.closest('[data-step]');if(b){step(parseInt(b.getAttribute('data-step'),10));return;}
   if(t.id==='m-prev'){step(-1);return;}
   if(t.id==='m-next'){step(1);return;}
-  var gb=t.closest('[data-g]');if(gb){setGroup(gb.getAttribute('data-g'));return;}
+  var gb=t.closest('[data-g]');if(gb){var gk=gb.getAttribute('data-g');setLayer(gk,!state.on[gk]);return;}
   var d=t.closest('[data-id]');if(d){if(d.tagName==='A'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey){return;}ev.preventDefault();}select(d.getAttribute('data-id'),{scroll:!!d.getAttribute('data-scroll')});return;}
   var z=t.closest('.zn');if(z){pickZone(z.getAttribute('data-z'));return;}
 });
@@ -1305,7 +1325,7 @@ document.addEventListener('mouseover',function(ev){
   var t=ev.target;if(!t.closest){return;}
   var st=$('status'),e=t.closest('[data-id]'),z,b;
   if(e&&EID[e.getAttribute('data-id')]){var x=EID[e.getAttribute('data-id')];st.textContent=x.l+'. '+(x.count||GK[x.g].l);return;}
-  z=t.closest('.zn');if(z){st.textContent=ZNAME[z.getAttribute('data-z')];return;}
+  z=t.closest('.zn');if(z){var zr=zrecs(z.getAttribute('data-z')).map(function(x){return x.lab;});st.textContent=ZNAME[z.getAttribute('data-z')]+(zr.length?'. '+zr.join(', ')+(zr.length>1?'. Click again for the next.':''):'');return;}
   b=t.closest('[data-tip]');if(b){st.textContent=b.getAttribute('data-tip');}
 });
 $('pick').addEventListener('change',function(){if(EID[this.value]){select(this.value,{scroll:true});}});
@@ -1323,7 +1343,7 @@ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(toolh);}
 /* ---------- start ---------- */
 var h0='';try{h0=location.hash.slice(1);}catch(x){}
 if(/^(sen|mot)-/.test(h0)){location.replace(BODYURL+'#'+h0);return;}
-window.__E={ENTRIES:ENTRIES,LATER:LATER,REFS:REFS,ZONES:ZONES,GROUPS:GROUPS,SLUG:SLUG};
+window.__E={ENTRIES:ENTRIES,LATER:LATER,REFS:REFS,ZONES:ZONES,GROUPS:GROUPS,SLUG:SLUG,layers:setLayers};
 buildKey();buildChart();buildRefs();buildText();toolh();
 select(EID[h0]?h0:'voices',{nohash:true,noscroll:true});
 toolh();

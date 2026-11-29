@@ -4,6 +4,7 @@ Dates are the dates shown on the site.
 
 ## 2026-11-30
 
+- Experience map: all three layers are drawn on the plate from the start, so every name and region can be chosen on arrival. The names take their layer's colour. The layer buttons are now tick boxes, all on by default; each one shows or hides its layer. A region that belongs to several records steps through them on repeated clicks, and the readout at the foot names them.
 - Experience map: the note at the top of the plate, "touch and movement: see the Body map", is plain text and no longer a link.
 
 ## 2026-11-29

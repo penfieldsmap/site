@@ -239,6 +239,19 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
     check(e.scale >= 0.95 && e.pos === 'sticky' && e.beside && e.now !== e.first && e.moved === 0 && e.under >= 0 && e.under < 3 && e.inView && e.fits, 'experience map on a laptop screen: full-size plate, record in its own column, a choice does not move the page (' + JSON.stringify(e) + ')');
     await x.context().close();
   }
+  {
+    // The experience plate opens with all three layers on: sixteen names that do not overlap, and three tick boxes that
+    // each show or hide a layer without changing the open record.
+    const x = await (await browser.newContext(DESK)).newPage(); hook(x, 'experience layers');
+    await x.goto(B + '/#map'); await x.waitForTimeout(600);
+    const e = await x.evaluate(async () => { const names = () => document.querySelectorAll('#fig1 .elab').length, ticks = () => [...document.querySelectorAll('#tools .ticks [role=checkbox]')].map(b => b.getAttribute('aria-checked')).join(','), rec = () => document.querySelector('#record h2').textContent;
+      const L = [...document.querySelectorAll('#fig1 .elab .lab')].map(t => t.getBoundingClientRect()); let over = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], c = L[j]; if (!(a.right + 2 < c.left || c.right + 2 < a.left || a.bottom < c.top || c.bottom < a.top)) over++; }
+      const sv = document.querySelector('#fig1 svg').getBoundingClientRect(), inside = L.every(q => q.left >= sv.left && q.right <= sv.right && q.top >= sv.top && q.bottom <= sv.bottom);
+      const o = { names: names(), ticks: ticks(), over, inside, rec: rec() }; document.getElementById('btn-L').click(); await new Promise(f => setTimeout(f, 150)); o.withoutL = names(); document.getElementById('btn-I').click(); await new Promise(f => setTimeout(f, 150)); o.onlyR = names(); o.recAfter = rec(); o.ticksAfter = ticks();
+      document.getElementById('pick').value = 'mood'; document.getElementById('pick').dispatchEvent(new Event('change')); await new Promise(f => setTimeout(f, 250)); o.afterPick = rec() + ' ' + ticks() + ' ' + names(); return o; });
+    check(e.names === 16 && e.ticks === 'true,true,true' && e.over === 0 && e.inside && e.withoutL === 10 && e.onlyR === 5 && e.recAfter === e.rec && e.ticksAfter === 'true,false,false' && e.afterPick === 'Mood true,false,true 11', 'the experience plate opens with all sixteen names, none overlapping, and each tick box shows or hides its layer (' + JSON.stringify(e) + ')');
+    await x.context().close();
+  }
   await o.goto(B + '/body/'); await o.waitForTimeout(500); await o.click('.lede .try a[data-id="sen-tongue"]'); await o.waitForTimeout(700);
   const bt = await o.evaluate(() => ({ rec: document.querySelector('#record h2').textContent, y: Math.round(pageYOffset), on: document.querySelector('.lede .try a.on').textContent }));
   check(bt.rec === 'Tongue' && bt.y === 0 && bt.on === 'Tongue', 'the start row on the body map opens a record without moving the page (' + JSON.stringify(bt) + ')');

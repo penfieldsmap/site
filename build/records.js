@@ -47,7 +47,10 @@ function grab([kind, id, urls, order]) {
   const xurl = {}; E.ids.forEach(id => { xurl[id] = '/experience/' + E.slug[id] + '/'; });
   out.exp.order = E.ids;
   for (let k = 0; k < E.ids.length; k++) {
-    const id = E.ids[k]; await pick(desk, id);
+    const id = E.ids[k];
+    // a record's own page shows the plate with that record's layer only
+    await desk.evaluate(g => window.__E.layers([g]), E.g[k]); await phone.evaluate(g => window.__E.layers([g]), E.g[k]);
+    await pick(desk, id);
     const r = await desk.evaluate(grab, ['exp', id, xurl, E.ids]);
     await pick(phone, id);
     const m = await phone.evaluate(() => ({ svg: document.querySelector('#fig1 svg').outerHTML, wrap: document.getElementById('fig1').className }));
