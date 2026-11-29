@@ -295,14 +295,25 @@ details.strip>summary:hover span:first-child{text-decoration:underline;text-unde
 .crumb{margin:0;padding:8px 16px;font-size:11.5px;font-style:italic;color:var(--ink2);border-bottom:1px solid var(--ink)}
 .crumb a{margin-right:14px;font-style:normal;white-space:nowrap}
 body.figs #p1,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
-body.figs main{display:flex;flex-direction:column}
-body.figs #duo{display:block;height:0;border:0}
-body.figs #record{position:fixed;z-index:6;top:var(--rectop,calc(var(--headh) + var(--toolh)));right:0;bottom:26px;width:min(460px,100vw);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-left:2px solid var(--ink);visibility:hidden;transform:translateX(100%);transition:transform .18s ease,visibility 0s linear .18s}
-body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
-.rec-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink);font-size:11.5px}
-@media (min-width:1021px){body.figs.rec-left #record{right:auto;left:0;border-left:0;border-right:2px solid var(--ink);transform:translateX(-100%)}body.figs.rec-left.rec-open #record{transform:none}}
-@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
-body.figs #p1k{order:3}
+/* Figs 2 and 3: the figure at the left, its record in a column at the right, as on Fig. 1. The figure's notes sit under the figure. */
+body.figs .duo>.panel{border-bottom:0}
+body.figs .duo .svgwrap,body.figs .duo .side{flex:1 1 100%}
+body.figs .duo .side{max-width:none}
+.side .ng{break-inside:avoid}
+.side .ng+.ng{margin-top:13px}
+.rec-bar{display:none}
+@media (min-width:1021px){
+  body.figs .duo{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,560px)}
+  body.fig3 .duo{grid-template-columns:minmax(0,1fr) clamp(372px,30vw,480px)}
+  body.figs .duo>.panel{border-right:1px solid var(--ink)}
+  body.figs .duo .svgwrap{max-width:max(780px,calc((100vh - 230px)*1.295))}
+  body.fig3 .duo .svgwrap{max-width:max(1010px,calc((100vh - 230px)*1.73))}
+  body.figs .duo .side{columns:2 280px;column-gap:28px}
+  body.figs .duo .side p,body.figs .duo .side li{break-inside:avoid}
+  body.figs #record{position:sticky;top:calc(var(--headh) + var(--toolh));max-height:calc(100vh - var(--rectop,calc(var(--headh) + var(--toolh))) - 26px);overflow:auto;background:var(--bg)}
+  body.figs #record.more::after{content:"";display:block;position:sticky;bottom:0;height:30px;margin-top:-30px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+}
+@media print{body.figs #record{position:static;max-height:none;overflow:visible}body.figs #record.more::after{display:none}}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 /* opening lines of the home page */
@@ -323,11 +334,28 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 .lede span{display:block;max-width:106ch}
 .lede a{font-style:normal;font-size:12px;white-space:nowrap}
 #map{scroll-margin-top:var(--headh)}
+@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
+/* a touch screen wide enough for the desktop layout (a tablet held sideways): the same controls, tall enough to tap */
+@media (pointer:coarse) and (min-width:1021px){
+  nav.menu a{padding:9px 0 8px}
+  .seg2 a,.seg2 button{padding-top:7px;padding-bottom:7px}
+  .tools input[type=search],.tools select{font-size:16px;padding:5px 8px}
+  .plain{padding:7px 12px}
+  .try a{padding:6px 11px 7px}
+  .try a.all{padding:6px 2px 7px}
+}
+@media (pointer:coarse){
+  header.top h1 a{display:inline-block;padding:2px 0}
+  .jump a{display:inline-block;padding:5px 0}
+}
 @media (max-width:1020px){
   .duo{display:block}
   body.figs #key{grid-template-columns:minmax(0,1fr)}
   body.figs .panel{scroll-margin-top:calc(var(--headh) + 2px)}
-  body.figs #record{top:auto;left:0;bottom:0;width:auto;height:56vh;height:56dvh;border-left:0;border-top:2px solid var(--ink);transform:translateY(100%)}
+  body.figs .duo{display:block}
+  body.figs #record{position:fixed;z-index:6;left:0;right:0;bottom:0;height:56vh;height:56dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-top:2px solid var(--ink);visibility:hidden;transform:translateY(100%);transition:transform .18s ease,visibility 0s linear .18s}
+  body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
+  body.figs .rec-bar{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2;max-width:none;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink)}
   .lede{padding:10px 12px;font-size:13px;line-height:1.55}
   .lede .try{display:none}
   details.fold>summary h3{padding-top:9px;padding-bottom:7px}

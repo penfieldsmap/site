@@ -160,6 +160,9 @@ def mapv(s):
 def figv(s,fl,n):
     a2=s.index('    <section class="panel" id="p2">'); a3=s.index('    <section class="panel" id="p3">'); b=s.index('</main>'); assert a2<a3<b
     s=s[:a3]+s[b:] if n==2 else s[:a2]+s[a3:]
+    # the figure stands at the left of the two-column block and its record at the right, as on Fig. 1; the key follows below
+    i=s.index('    <section class="panel" id="p%d">'%n); j=s.index('</main>'); sec=s[i:j]; s=s[:i]+s[j:]
+    s=one(s,'    <aside class="record" id="record"',sec+'    <aside class="record" id="record"')
     slug,title,desc=FIGPAGE[n]
     s=one(s,'<body>','<body class="figs fig%d">'%n)
     s=one(s,'data-fig="%d"'%n,'data-fig="%d" aria-current="page"'%n)

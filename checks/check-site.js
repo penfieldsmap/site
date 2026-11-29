@@ -150,28 +150,46 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
     check(new URL(f.url()).pathname === '/body/', tag + ': the toggle on Fig. 3 goes back to Fig. 1 (' + f.url().replace(B, '') + ')');
     await f.context().close();
   }
-  // On Figs 2 and 3 a choice opens the record in a panel on the same page. The address keeps its page, the chosen mark is
-  // not hidden by the panel (wide screens: the page does not move and the panel takes the other side if it has to; narrow
-  // screens: the page moves the mark above the panel), and Close or Esc puts the panel away.
-  for (const [tag, ctx] of [['desktop', DESK], ['phone', PHONE]]) {
+  // On Figs 2 and 3 a choice never leaves the page. Wide screens: the record stands in its own column beside the figure
+  // from the start, as on Fig. 1; it covers neither the figure nor the figure's notes, which sit under the figure; a choice
+  // changes the record and does not move the page. Narrow screens: the record comes up from below, the chosen mark stays
+  // in view above it, and Close or Esc puts it away. The figure toggle carries the chosen record to the other figures.
+  for (const [tag, ctx] of [['desktop', DESK], ['laptop', { viewport: { width: 1288, height: 642 } }], ['phone', PHONE]]) {
     const g = await (await browser.newContext(Object.assign({ reducedMotion: 'reduce' }, ctx))).newPage(); hook(g, 'figure record ' + tag);
-    for (const [u, sel, pick] of [['/body/fig-2/', '#fig2 [data-id]', 'first'], ['/body/fig-3/', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', '#fig3 [data-cid]', 'rightmost']]) {
+    for (const [u, fig, sel, pick] of [['/body/fig-2/', 'fig2', '#fig2 [data-id]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', 'fig3', '#fig3 [data-cid]', 'rightmost']]) {
       await g.goto(B + u); await g.waitForTimeout(500); await g.evaluate(() => window.scrollTo(0, 260)); await g.waitForTimeout(150);
-      const r = await g.evaluate(async ([sel, pick]) => {
-        const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms));
-        const shown = () => { const q = box.getBoundingClientRect(); return getComputedStyle(box).visibility === 'visible' && q.width > 200 && q.height > 200 && q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; };
-        const all = [...document.querySelectorAll(sel)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0; });
+      const r = await g.evaluate(async ([fig, sel, pick]) => {
+        const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms)), wide = innerWidth > 1020;
+        const shown = () => { const q = box.getBoundingClientRect(); return getComputedStyle(box).visibility === 'visible' && q.width > 200 && q.height > 150 && q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; };
+        const title = () => (box.querySelector('h2') || {}).textContent || '';
+        const svg = document.querySelector('#' + fig + ' svg').getBoundingClientRect(), side = document.querySelector('#' + fig).parentNode.querySelector('.side').getBoundingClientRect(), q0 = box.getBoundingClientRect();
+        const o = { before: shown(), first: title(), beside: q0.left >= svg.right - 1 && q0.left >= side.right - 1, under: side.top >= svg.bottom - 1, hash0: location.hash, fits: document.documentElement.scrollWidth <= innerWidth + 1 };
+        const all = [...document.querySelectorAll(sel)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && !e.classList.contains('on'); });
         const el = pick === 'rightmost' ? all.reduce((a, e) => e.getBoundingClientRect().right > a.getBoundingClientRect().right ? e : a) : all[0];
-        if (el.scrollIntoView && innerWidth > 1020) { el.scrollIntoView({ block: 'center' }); await wait(120); }
-        const y0 = Math.round(pageYOffset), before = shown(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(400);
+        if (wide) { el.scrollIntoView({ block: 'center' }); await wait(150); }
+        const y0 = Math.round(pageYOffset); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(400);
         const m = el.getBoundingClientRect(), q = box.getBoundingClientRect(), head = document.querySelector('header.top').getBoundingClientRect().bottom;
-        const clear = innerWidth > 1020 ? (m.right <= q.left || m.left >= q.right) && m.top >= head - 1 && m.bottom <= innerHeight + 1 : m.bottom <= q.top + 1 && m.top >= head - 1 && m.left >= -1 && m.right <= innerWidth + 1;
-        const o = { before, open: shown(), clear, left: document.body.classList.contains('rec-left'), title: (box.querySelector('h2') || {}).textContent || '', path: location.pathname, hash: location.hash, moved: Math.round(pageYOffset) - y0, map: (document.querySelector('#rec-bar a') || { getAttribute: () => '' }).getAttribute('href'), tools: Math.round(q.top - document.getElementById('tools').getBoundingClientRect().bottom) };
-        if (pick === 'rightmost') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } else { document.getElementById('rec-x').click(); }
-        await wait(250); o.closed = !shown(); o.hashAfter = location.hash; return o; }, [sel, pick]);
-      const wide = tag === 'desktop';
-      check(!r.before && r.open && r.clear && r.title.length > 1 && r.path === u && (!wide || (r.moved === 0 && r.tools >= 0 && r.left === (pick === 'rightmost'))) && /^\/body\/#/.test(r.map) && r.hash === r.map.replace('/body/', '') && r.closed && r.hashAfter === '', tag + ' ' + u + ' ' + pick + ' mark: its record opens beside the figure, the mark stays in view, the page stays (' + JSON.stringify(r) + ')');
+        Object.assign(o, { open: shown(), title: title(), path: location.pathname, hash: location.hash, moved: Math.round(pageYOffset) - y0, links: [...document.querySelectorAll('#tools .g-fig a')].map(a => a.getAttribute('href')).join(' '),
+          clear: wide ? m.right <= q.left + 1 && m.top >= head - 1 && m.bottom <= innerHeight + 1 : m.bottom <= q.top + 1 && m.top >= head - 1 && m.left >= -1 && m.right <= innerWidth + 1 });
+        if (!wide) { if (pick === 'rightmost') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } else { document.getElementById('rec-x').click(); } await wait(250); o.closed = !shown(); o.hashAfter = location.hash; }
+        return o; }, [fig, sel, pick]);
+      const wide = tag !== 'phone';
+      const ok = r.fits && r.open && r.clear && r.title.length > 1 && r.title !== r.first && r.path === u && r.hash0 === '' && /^#[a-z0-9-]+$/.test(r.hash) && r.links === ['/body/', '/body/fig-2/', '/body/fig-3/'].map(x => x + r.hash).join(' ') && r.under &&
+        (wide ? r.before && r.first === 'Thumb' && r.beside && r.moved === 0 : !r.before && r.closed && r.hashAfter === '');
+      check(ok, tag + ' ' + u + ' ' + pick + ' mark: the record is beside the figure, the notes under it, and a choice stays on the page (' + JSON.stringify(r) + ')');
     }
+    await g.context().close();
+  }
+  {
+    const g = await (await browser.newContext(DESK)).newPage(); hook(g, 'figure toggle carries the record');
+    await g.goto(B + '/body/fig-2/'); await g.waitForTimeout(500);
+    await g.evaluate(() => { document.querySelector('#fig2 [data-id="mot-hand"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); }); await g.waitForTimeout(300);
+    const seen = [await g.evaluate(() => document.querySelector('#record h2').textContent)];
+    for (const n of ['3', '1', '2']) { await g.click('#tools .g-fig a[data-fig="' + n + '"]'); await g.waitForTimeout(700); seen.push(new URL(g.url()).pathname + new URL(g.url()).hash + ' ' + await g.evaluate(() => document.querySelector('#record h2').textContent)); }
+    check(seen.join(' | ') === 'Hand | /body/fig-3/#mot-hand Hand | /body/#mot-hand Hand | /body/fig-2/#mot-hand Hand', 'the figure toggle keeps the chosen record open on each figure (' + seen.join(' | ') + ')');
+    await g.keyboard.press('ArrowRight'); await g.waitForTimeout(300);
+    const k = await g.evaluate(() => ({ t: document.querySelector('#record h2').textContent, p: location.pathname, y: Math.round(pageYOffset) }));
+    check(k.t !== 'Hand' && k.p === '/body/fig-2/' && k.y === 0, 'on Fig. 2 the right arrow key steps to the next label and the page stays (' + JSON.stringify(k) + ')');
     await g.context().close();
   }
   const old = await (await browser.newContext(DESK)).newPage();

@@ -4,7 +4,10 @@ Dates are the dates shown on the site.
 
 ## 2026-11-29
 
-- On the pages of Figs 2 and 3 of the body map, choosing a label or a point opens its record in a panel beside the figure (from below on a phone). The page no longer leaves for Fig. 1; the panel has a link for that, and a Close button.
+- Figs 2 and 3 of the body map: choosing a label or a point no longer leaves for Fig. 1. Each of the two pages now has its record in a column beside the figure, as Fig. 1 does, and the figure's notes sit under the figure. On a narrow screen the record comes up from below and the chosen mark stays in view.
+- The Fig. 1 / Fig. 2 / Fig. 3 toggle keeps the chosen record open on the other figures.
+- On Figs 2 and 3 the left and right arrow keys step along the strip, as on Fig. 1.
+- On a touch screen wide enough for the desktop layout, the menu and the tool bar controls are tall enough to tap.
 
 ## 2026-11-28
 

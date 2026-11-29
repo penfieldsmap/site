@@ -295,14 +295,25 @@ details.strip>summary:hover span:first-child{text-decoration:underline;text-unde
 .crumb{margin:0;padding:8px 16px;font-size:11.5px;font-style:italic;color:var(--ink2);border-bottom:1px solid var(--ink)}
 .crumb a{margin-right:14px;font-style:normal;white-space:nowrap}
 body.figs #p1,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
-body.figs main{display:flex;flex-direction:column}
-body.figs #duo{display:block;height:0;border:0}
-body.figs #record{position:fixed;z-index:6;top:var(--rectop,calc(var(--headh) + var(--toolh)));right:0;bottom:26px;width:min(460px,100vw);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-left:2px solid var(--ink);visibility:hidden;transform:translateX(100%);transition:transform .18s ease,visibility 0s linear .18s}
-body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
-.rec-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink);font-size:11.5px}
-@media (min-width:1021px){body.figs.rec-left #record{right:auto;left:0;border-left:0;border-right:2px solid var(--ink);transform:translateX(-100%)}body.figs.rec-left.rec-open #record{transform:none}}
-@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
-body.figs #p1k{order:3}
+/* Figs 2 and 3: the figure at the left, its record in a column at the right, as on Fig. 1. The figure's notes sit under the figure. */
+body.figs .duo>.panel{border-bottom:0}
+body.figs .duo .svgwrap,body.figs .duo .side{flex:1 1 100%}
+body.figs .duo .side{max-width:none}
+.side .ng{break-inside:avoid}
+.side .ng+.ng{margin-top:13px}
+.rec-bar{display:none}
+@media (min-width:1021px){
+  body.figs .duo{grid-template-columns:minmax(0,1fr) clamp(400px,38vw,560px)}
+  body.fig3 .duo{grid-template-columns:minmax(0,1fr) clamp(372px,30vw,480px)}
+  body.figs .duo>.panel{border-right:1px solid var(--ink)}
+  body.figs .duo .svgwrap{max-width:max(780px,calc((100vh - 230px)*1.295))}
+  body.fig3 .duo .svgwrap{max-width:max(1010px,calc((100vh - 230px)*1.73))}
+  body.figs .duo .side{columns:2 280px;column-gap:28px}
+  body.figs .duo .side p,body.figs .duo .side li{break-inside:avoid}
+  body.figs #record{position:sticky;top:calc(var(--headh) + var(--toolh));max-height:calc(100vh - var(--rectop,calc(var(--headh) + var(--toolh))) - 26px);overflow:auto;background:var(--bg)}
+  body.figs #record.more::after{content:"";display:block;position:sticky;bottom:0;height:30px;margin-top:-30px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+}
+@media print{body.figs #record{position:static;max-height:none;overflow:visible}body.figs #record.more::after{display:none}}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 /* opening lines of the home page */
@@ -323,11 +334,28 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
 .lede span{display:block;max-width:106ch}
 .lede a{font-style:normal;font-size:12px;white-space:nowrap}
 #map{scroll-margin-top:var(--headh)}
+@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
+/* a touch screen wide enough for the desktop layout (a tablet held sideways): the same controls, tall enough to tap */
+@media (pointer:coarse) and (min-width:1021px){
+  nav.menu a{padding:9px 0 8px}
+  .seg2 a,.seg2 button{padding-top:7px;padding-bottom:7px}
+  .tools input[type=search],.tools select{font-size:16px;padding:5px 8px}
+  .plain{padding:7px 12px}
+  .try a{padding:6px 11px 7px}
+  .try a.all{padding:6px 2px 7px}
+}
+@media (pointer:coarse){
+  header.top h1 a{display:inline-block;padding:2px 0}
+  .jump a{display:inline-block;padding:5px 0}
+}
 @media (max-width:1020px){
   .duo{display:block}
   body.figs #key{grid-template-columns:minmax(0,1fr)}
   body.figs .panel{scroll-margin-top:calc(var(--headh) + 2px)}
-  body.figs #record{top:auto;left:0;bottom:0;width:auto;height:56vh;height:56dvh;border-left:0;border-top:2px solid var(--ink);transform:translateY(100%)}
+  body.figs .duo{display:block}
+  body.figs #record{position:fixed;z-index:6;left:0;right:0;bottom:0;height:56vh;height:56dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-top:2px solid var(--ink);visibility:hidden;transform:translateY(100%);transition:transform .18s ease,visibility 0s linear .18s}
+  body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
+  body.figs .rec-bar{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2;max-width:none;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink)}
   .lede{padding:10px 12px;font-size:13px;line-height:1.55}
   .lede .try{display:none}
   details.fold>summary h3{padding-top:9px;padding-bottom:7px}
@@ -1178,6 +1206,7 @@ function buildCompare(){
   d.appendChild(H('h3',null,'Column C'));
   d.appendChild(H('p',null,'The source’s schematic names hip, knee, ankle and toes in the foot region, shoulder, elbow, wrist, hand and fingers in the hand region, and eyes, larynx, jaw and tongue in the mouth region.'));
   d.appendChild(H('p',null,'It does not assign the neck, face or lips labels to any region. Its treatment of the eyes is not consistent: the schematic draws them in the mouth region, while in the task data eyelid movement was preferred at the centre of an inter-effector region.'));
+  var grp=null;[].slice.call(d.childNodes).forEach(function(n){if(n.nodeType===1&&n.tagName==='H3'){grp=H('div',{class:'ng'});d.insertBefore(grp,n);}if(grp){grp.appendChild(n);}});
 }
 
 /* ---------- Fig. 3: coordinates ---------- */
@@ -1491,52 +1520,69 @@ function settle(){
   if(!(window.pageYOffset>y+2)&&!(top>window.innerHeight-(isNarrow()?140:260))){return;}
   var m=$('map');glide(isNarrow()||!m?Math.max(0,y):Math.max(0,Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-head)));
 }
-/* On the pages of Figs 2 and 3 a choice opens the record in a panel beside the figure. The page does not leave for Fig. 1.
-   The panel never hides the mark that was chosen: on a wide screen it takes the other side, on a narrow one the page moves the mark above it. */
+/* On the pages of Figs 2 and 3 the record of the chosen label sits in a column beside the figure, as on Fig. 1, and a choice
+   never leaves the page. On a narrow screen there is no room beside the figure: the record comes up from below as a sheet,
+   and the page moves only if the chosen mark would be hidden under it. */
 var LASTT=null,KBD=false,recFrom=null;
 function recTop(){
   if(!FIGS){return;}
   var v=Math.max(document.querySelector('header.top').offsetHeight,Math.round($('tools').getBoundingClientRect().bottom))+'px',st=document.documentElement.style;
   if(st.getPropertyValue('--rectop')!==v){st.setProperty('--rectop',v);}
+  recMore();
 }
-function recSide(left){
-  var b=document.body,box=$('record');if(b.classList.contains('rec-left')===left){return;}
-  box.style.transition='none';b.classList.toggle('rec-left',left);void box.offsetWidth;box.style.transition='';
-}
-function recPlace(from,inside){
+function recPlace(from){
+  if(!isNarrow()){return;}
   var box=$('record'),m=(from&&from.closest&&from.closest('#fig2,#fig3'))?from:document.querySelector('#fig2 [data-id].on,#fig3 [data-cid].on,#fig3 [data-id].on');
-  if(isNarrow()){
-    recSide(false);if(!m){return;}
-    var sw=m.closest('.svgwrap');
-    if(sw&&sw.scrollWidth>sw.clientWidth+1){
-      var wq=sw.getBoundingClientRect(),r0=m.getBoundingClientRect();
-      if(r0.left<wq.left+8||r0.right>wq.right-8){var x=Math.max(0,sw.scrollLeft+r0.left+r0.width/2-wq.left-wq.width/2),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{sw.scrollTo({left:x,behavior:still?'auto':'smooth'});}catch(e){sw.scrollLeft=x;}}
-    }
-    var r=m.getBoundingClientRect(),head=document.querySelector('header.top').offsetHeight,room=window.innerHeight-box.offsetHeight;
-    if(r.bottom>room-10||r.top<head+10){glide(Math.max(0,window.pageYOffset+r.top-head-Math.max(16,(room-head-Math.min(r.height,room-head))*0.4)));}
-    return;
+  if(!m){return;}
+  var sw=m.closest('.svgwrap');
+  if(sw&&sw.scrollWidth>sw.clientWidth+1){
+    var wq=sw.getBoundingClientRect(),r0=m.getBoundingClientRect();
+    if(r0.left<wq.left+8||r0.right>wq.right-8){var x=Math.max(0,sw.scrollLeft+r0.left+r0.width/2-wq.left-wq.width/2),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{sw.scrollTo({left:x,behavior:still?'auto':'smooth'});}catch(e){sw.scrollLeft=x;}}
   }
-  if(inside||!m){return;}
-  var q=m.getBoundingClientRect(),w=box.offsetWidth,hidR=q.right>window.innerWidth-w-12,hidL=q.left<w+12,left=document.body.classList.contains('rec-left');
-  if(!document.body.classList.contains('rec-open')){left=false;}
-  if(!left&&hidR&&!hidL){left=true;}else if(left&&hidL&&!hidR){left=false;}
-  recSide(left);
+  var r=m.getBoundingClientRect(),head=document.querySelector('header.top').offsetHeight,room=window.innerHeight-box.offsetHeight;
+  if(r.bottom>room-10||r.top<head+10){glide(Math.max(0,window.pageYOffset+r.top-head-Math.max(16,(room-head-Math.min(r.height,room-head))*0.4)));}
+}
+function showRec(id){
+  var box=$('record');
+  state.sel=id;renderRecord(id);mark();
+  box.insertBefore(H('div',{class:'rec-bar',id:'rec-bar'},[H('button',{type:'button',class:'plain',id:'rec-x'},'Close')]),box.firstChild);
+  box.scrollTop=0;recMore();
+}
+/* The record column scrolls on its own when the record is longer than the screen; a fade at its foot says there is more. */
+function recMore(){
+  var box=$('record');if(!FIGS||!box){return;}
+  box.classList.toggle('more',!isNarrow()&&box.scrollHeight-box.scrollTop-box.clientHeight>12);
+}
+/* The Fig. 1 / Fig. 2 / Fig. 3 toggle carries the chosen record, so the same record opens on the other figure. */
+function figLinks(){
+  var h=location.hash.slice(1),tail=REG[h]?'#'+h:'';
+  [].forEach.call(document.querySelectorAll('#tools .g-fig a[data-fig]'),function(a){a.setAttribute('href',a.getAttribute('href').split('#')[0]+tail);});
 }
 function openRec(id,from){
   if(!REG[id]){return;}
   from=from||LASTT;
   var box=$('record'),act=document.activeElement,inside=!!(from&&box.contains(from)),was=!!(act&&box.contains(act)),keep=was?act.id:'';
   if(from&&!inside){recFrom=from;}
-  state.sel=id;renderRecord(id);mark();
-  box.insertBefore(H('div',{class:'rec-bar',id:'rec-bar'},[H('a',{href:BODYURL+'#'+id},'Show on Fig. 1'),H('button',{type:'button',class:'plain',id:'rec-x'},'Close')]),box.firstChild);
-  box.scrollTop=0;recTop();recPlace(from,inside);document.body.classList.add('rec-open');
+  var held=(act&&from&&!inside&&(act===from||(from.contains&&from.contains(act))))?from:null;
+  showRec(id);recTop();recPlace(from);document.body.classList.add('rec-open');
   try{history.replaceState(null,'','#'+id);}catch(e){}
-  if(KBD||was){void box.offsetWidth;var f=(keep&&$(keep)&&!$(keep).disabled)?$(keep):$('rec-x');try{f.focus({preventScroll:true});}catch(e){}}
+  figLinks();
+  if(was||(KBD&&isNarrow())){
+    void box.offsetWidth;
+    var f=(keep&&$(keep)&&!$(keep).disabled)?$(keep):(isNarrow()?$('rec-x'):box.querySelector('.rec-act button:not([disabled])'));
+    if(f){try{f.focus({preventScroll:true});}catch(e){}}
+  }else if(held&&document.activeElement!==held){
+    /* marking the choice redraws it, which drops keyboard focus: put it back on the mark */
+    var again=document.documentElement.contains(held)?held:null,k=held.getAttribute&&(held.getAttribute('data-cid')?'[data-cid="'+held.getAttribute('data-cid')+'"]':(held.getAttribute('data-id')?'[data-id="'+held.getAttribute('data-id')+'"]':''));
+    if(!again&&k){again=document.querySelector('#fig2 '+k+'[tabindex],#fig3 '+k+'[tabindex]');}
+    if(again){try{again.focus({preventScroll:true});}catch(e){}}
+  }
 }
 function closeRec(){
   var box=$('record'),back=box.contains(document.activeElement);
-  document.body.classList.remove('rec-open');state.sel='';mark();
+  document.body.classList.remove('rec-open');
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  figLinks();
   if(back&&recFrom&&document.documentElement.contains(recFrom)){try{recFrom.focus({preventScroll:true});}catch(e){}}
   recFrom=null;
 }
@@ -1548,6 +1594,7 @@ function select(id,opt){
   if(want!==state.strip){state.strip=want;buildSection();syncButtons();}
   renderRecord(id);mark();$('mnow').textContent=r.long;
   if(!opt.nohash){try{if(location.hash.slice(1)!==id){location.hash=id;}}catch(e){}}
+  figLinks();
   settle();
   centre();
 }
@@ -1642,7 +1689,7 @@ document.addEventListener('keydown',function(ev){
     if(t.getAttribute('data-cid')){pickCoord(t.getAttribute('data-cid'));}else{select(t.getAttribute('data-id'));}
     return;
   }
-  if(FIGS){if(ev.key==='Escape'&&document.body.classList.contains('rec-open')){closeRec();}return;}
+  if(FIGS&&isNarrow()){if(ev.key==='Escape'&&document.body.classList.contains('rec-open')){closeRec();}return;}
   if(ev.key==='ArrowRight'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){step(1);ev.preventDefault();}
   if(ev.key==='ArrowLeft'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){step(-1);ev.preventDefault();}
 });
@@ -1652,7 +1699,7 @@ document.addEventListener('mouseover',function(ev){
   if(e){$('status').textContent=statusFor(e);}
 });
 $('find').addEventListener('input',applyFind);
-window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(!FIGS&&REG[h]&&h!==state.sel){select(h,{nohash:true});}});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(REG[h]&&h!==state.sel){select(h,{nohash:true});}figLinks();});
 function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();recTop();}
 /* While the opening lines are still on screen the pinned plate starts lower, so it is made shorter by the same amount and never runs off the bottom. */
 function fitPlate(){
@@ -1698,7 +1745,7 @@ window.__D={ANN:ANN,REFS:REFS,COORDS:COORDS,REG:REG,SEQ:SEQ,RC:RC,TOT:TOT,recPat
 buildKey();buildSection();buildCompare();buildCoords();toolh();
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(toolh);}
 var h0='';try{h0=location.hash.slice(1);}catch(e){}
-if(FIGS){syncButtons();$('status').textContent='Point at a cell or data point for a readout. Select one to open its record.';recTop();if(REG[h0]){openRec(h0);}}
+if(FIGS){syncButtons();$('status').textContent='Point at a cell or data point for a readout. Select one to open its record.';recTop();if(REG[h0]){openRec(h0);}else{showRec('sen-thumb');}$('record').addEventListener('scroll',recMore,{passive:true});}
 else{select(REG[h0]?h0:'sen-thumb',{nohash:true});syncButtons();centre();}
 })();
 </script>
