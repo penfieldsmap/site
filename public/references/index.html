@@ -294,8 +294,14 @@ details.strip>summary:hover span:first-child{text-decoration:underline;text-unde
 /* further figures of the body map, on their own page */
 .crumb{margin:0;padding:8px 16px;font-size:11.5px;font-style:italic;color:var(--ink2);border-bottom:1px solid var(--ink)}
 .crumb a{margin-right:14px;font-style:normal;white-space:nowrap}
-body.figs #duo,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
+body.figs #p1,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
 body.figs main{display:flex;flex-direction:column}
+body.figs #duo{display:block;height:0;border:0}
+body.figs #record{position:fixed;z-index:6;top:var(--rectop,calc(var(--headh) + var(--toolh)));right:0;bottom:26px;width:min(460px,100vw);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-left:2px solid var(--ink);visibility:hidden;transform:translateX(100%);transition:transform .18s ease,visibility 0s linear .18s}
+body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
+.rec-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink);font-size:11.5px}
+@media (min-width:1021px){body.figs.rec-left #record{right:auto;left:0;border-left:0;border-right:2px solid var(--ink);transform:translateX(-100%)}body.figs.rec-left.rec-open #record{transform:none}}
+@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
 body.figs #p1k{order:3}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
@@ -321,6 +327,7 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
   .duo{display:block}
   body.figs #key{grid-template-columns:minmax(0,1fr)}
   body.figs .panel{scroll-margin-top:calc(var(--headh) + 2px)}
+  body.figs #record{top:auto;left:0;bottom:0;width:auto;height:56vh;height:56dvh;border-left:0;border-top:2px solid var(--ink);transform:translateY(100%)}
   .lede{padding:10px 12px;font-size:13px;line-height:1.55}
   .lede .try{display:none}
   details.fold>summary h3{padding-top:9px;padding-bottom:7px}
@@ -462,9 +469,9 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
     <a href="/methods/">Methods</a>
     <a href="/references/" aria-current="page">References</a>
   </nav>
-  <span class="build" data-t="updated 2026-11-28"></span>
+  <span class="build" data-t="updated 2026-11-29"></span>
 </header>
-<p class="build2">updated 2026-11-28</p>
+<p class="build2">updated 2026-11-29</p>
 
 <main class="pg read">
 <header class="phead"><h2>References</h2><p class="pintro">Every source cited on the experience map and the body map, with a note on how much of each was read.</p></header>

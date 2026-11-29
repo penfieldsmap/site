@@ -2,6 +2,10 @@
 
 Dates are the dates shown on the site.
 
+## 2026-11-29
+
+- On the pages of Figs 2 and 3 of the body map, choosing a label or a point opens its record in a panel beside the figure (from below on a phone). The page no longer leaves for Fig. 1; the panel has a link for that, and a Close button.
+
 ## 2026-11-28
 
 Corrections after an outside reading of the site against its sources. Each was checked again against the paper before it was changed.

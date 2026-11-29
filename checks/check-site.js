@@ -150,6 +150,30 @@ const check = (ok, what) => { if (ok) { passed++; } else { fails.push(what); con
     check(new URL(f.url()).pathname === '/body/', tag + ': the toggle on Fig. 3 goes back to Fig. 1 (' + f.url().replace(B, '') + ')');
     await f.context().close();
   }
+  // On Figs 2 and 3 a choice opens the record in a panel on the same page. The address keeps its page, the chosen mark is
+  // not hidden by the panel (wide screens: the page does not move and the panel takes the other side if it has to; narrow
+  // screens: the page moves the mark above the panel), and Close or Esc puts the panel away.
+  for (const [tag, ctx] of [['desktop', DESK], ['phone', PHONE]]) {
+    const g = await (await browser.newContext(Object.assign({ reducedMotion: 'reduce' }, ctx))).newPage(); hook(g, 'figure record ' + tag);
+    for (const [u, sel, pick] of [['/body/fig-2/', '#fig2 [data-id]', 'first'], ['/body/fig-3/', '#fig3 [data-cid]', 'first'], ['/body/fig-3/', '#fig3 [data-cid]', 'rightmost']]) {
+      await g.goto(B + u); await g.waitForTimeout(500); await g.evaluate(() => window.scrollTo(0, 260)); await g.waitForTimeout(150);
+      const r = await g.evaluate(async ([sel, pick]) => {
+        const box = document.getElementById('record'), wait = ms => new Promise(f => setTimeout(f, ms));
+        const shown = () => { const q = box.getBoundingClientRect(); return getComputedStyle(box).visibility === 'visible' && q.width > 200 && q.height > 200 && q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1; };
+        const all = [...document.querySelectorAll(sel)].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0; });
+        const el = pick === 'rightmost' ? all.reduce((a, e) => e.getBoundingClientRect().right > a.getBoundingClientRect().right ? e : a) : all[0];
+        if (el.scrollIntoView && innerWidth > 1020) { el.scrollIntoView({ block: 'center' }); await wait(120); }
+        const y0 = Math.round(pageYOffset), before = shown(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); await wait(400);
+        const m = el.getBoundingClientRect(), q = box.getBoundingClientRect(), head = document.querySelector('header.top').getBoundingClientRect().bottom;
+        const clear = innerWidth > 1020 ? (m.right <= q.left || m.left >= q.right) && m.top >= head - 1 && m.bottom <= innerHeight + 1 : m.bottom <= q.top + 1 && m.top >= head - 1 && m.left >= -1 && m.right <= innerWidth + 1;
+        const o = { before, open: shown(), clear, left: document.body.classList.contains('rec-left'), title: (box.querySelector('h2') || {}).textContent || '', path: location.pathname, hash: location.hash, moved: Math.round(pageYOffset) - y0, map: (document.querySelector('#rec-bar a') || { getAttribute: () => '' }).getAttribute('href'), tools: Math.round(q.top - document.getElementById('tools').getBoundingClientRect().bottom) };
+        if (pick === 'rightmost') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } else { document.getElementById('rec-x').click(); }
+        await wait(250); o.closed = !shown(); o.hashAfter = location.hash; return o; }, [sel, pick]);
+      const wide = tag === 'desktop';
+      check(!r.before && r.open && r.clear && r.title.length > 1 && r.path === u && (!wide || (r.moved === 0 && r.tools >= 0 && r.left === (pick === 'rightmost'))) && /^\/body\/#/.test(r.map) && r.hash === r.map.replace('/body/', '') && r.closed && r.hashAfter === '', tag + ' ' + u + ' ' + pick + ' mark: its record opens beside the figure, the mark stays in view, the page stays (' + JSON.stringify(r) + ')');
+    }
+    await g.context().close();
+  }
   const old = await (await browser.newContext(DESK)).newPage();
   await old.goto(B + '/body/figures/'); await old.waitForTimeout(900); check(new URL(old.url()).pathname === '/body/fig-2/', 'the old address of the figures leads to Fig. 2 (' + old.url().replace(B, '') + ')');
   await old.goto(B + '/body/figures/#p3'); await old.waitForTimeout(900); check(new URL(old.url()).pathname === '/body/fig-3/', 'the old address with the anchor of Fig. 3 leads to Fig. 3 (' + old.url().replace(B, '') + ')');

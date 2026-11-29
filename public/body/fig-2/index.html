@@ -294,8 +294,14 @@ details.strip>summary:hover span:first-child{text-decoration:underline;text-unde
 /* further figures of the body map, on their own page */
 .crumb{margin:0;padding:8px 16px;font-size:11.5px;font-style:italic;color:var(--ink2);border-bottom:1px solid var(--ink)}
 .crumb a{margin-right:14px;font-style:normal;white-space:nowrap}
-body.figs #duo,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
+body.figs #p1,body.figs .tools .grp:not(.g-len):not(.g-fig),body.fig3 .tools .g-len,body.figs #p1k .cap,body.figs #key>div:nth-child(3){display:none}
 body.figs main{display:flex;flex-direction:column}
+body.figs #duo{display:block;height:0;border:0}
+body.figs #record{position:fixed;z-index:6;top:var(--rectop,calc(var(--headh) + var(--toolh)));right:0;bottom:26px;width:min(460px,100vw);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-left:2px solid var(--ink);visibility:hidden;transform:translateX(100%);transition:transform .18s ease,visibility 0s linear .18s}
+body.figs.rec-open #record{visibility:visible;transform:none;transition:transform .18s ease}
+.rec-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--ink);font-size:11.5px}
+@media (min-width:1021px){body.figs.rec-left #record{right:auto;left:0;border-left:0;border-right:2px solid var(--ink);transform:translateX(-100%)}body.figs.rec-left.rec-open #record{transform:none}}
+@media (prefers-reduced-motion:reduce){body.figs #record,body.figs.rec-open #record{transition:none}}
 body.figs #p1k{order:3}
 body.figs #key{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
 body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
@@ -321,6 +327,7 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
   .duo{display:block}
   body.figs #key{grid-template-columns:minmax(0,1fr)}
   body.figs .panel{scroll-margin-top:calc(var(--headh) + 2px)}
+  body.figs #record{top:auto;left:0;bottom:0;width:auto;height:56vh;height:56dvh;border-left:0;border-top:2px solid var(--ink);transform:translateY(100%)}
   .lede{padding:10px 12px;font-size:13px;line-height:1.55}
   .lede .try{display:none}
   details.fold>summary h3{padding-top:9px;padding-bottom:7px}
@@ -402,9 +409,9 @@ body.figs .panel{scroll-margin-top:calc(var(--headh) + var(--toolh) + 2px)}
     <a href="/methods/">Methods</a>
     <a href="/references/">References</a>
   </nav>
-  <span class="build" data-t="updated 2026-11-28"></span>
+  <span class="build" data-t="updated 2026-11-29"></span>
 </header>
-<p class="build2">updated 2026-11-28</p>
+<p class="build2">updated 2026-11-29</p>
 <div id="map"></div>
 
 <p class="lede" id="lede"><span>Penfield stimulated the strip of cortex for touch and movement, on either side of the central sulcus. The parts of the body answered in a regular order along it, from the lower limb near the midline to the face, tongue and throat at the side. His 1950 book with Theodore Rasmussen showed that order as two figures, one for sensation and one for movement, often called the homunculus. This map shows every label on them, with what later work found. <a href="/about/#body">About the map</a></span>
@@ -1492,7 +1499,57 @@ function settle(){
   if(!(window.pageYOffset>y+2)&&!(top>window.innerHeight-(isNarrow()?140:260))){return;}
   var m=$('map');glide(isNarrow()||!m?Math.max(0,y):Math.max(0,Math.min(y,m.getBoundingClientRect().top+window.pageYOffset-head)));
 }
+/* On the pages of Figs 2 and 3 a choice opens the record in a panel beside the figure. The page does not leave for Fig. 1.
+   The panel never hides the mark that was chosen: on a wide screen it takes the other side, on a narrow one the page moves the mark above it. */
+var LASTT=null,KBD=false,recFrom=null;
+function recTop(){
+  if(!FIGS){return;}
+  var v=Math.max(document.querySelector('header.top').offsetHeight,Math.round($('tools').getBoundingClientRect().bottom))+'px',st=document.documentElement.style;
+  if(st.getPropertyValue('--rectop')!==v){st.setProperty('--rectop',v);}
+}
+function recSide(left){
+  var b=document.body,box=$('record');if(b.classList.contains('rec-left')===left){return;}
+  box.style.transition='none';b.classList.toggle('rec-left',left);void box.offsetWidth;box.style.transition='';
+}
+function recPlace(from,inside){
+  var box=$('record'),m=(from&&from.closest&&from.closest('#fig2,#fig3'))?from:document.querySelector('#fig2 [data-id].on,#fig3 [data-cid].on,#fig3 [data-id].on');
+  if(isNarrow()){
+    recSide(false);if(!m){return;}
+    var sw=m.closest('.svgwrap');
+    if(sw&&sw.scrollWidth>sw.clientWidth+1){
+      var wq=sw.getBoundingClientRect(),r0=m.getBoundingClientRect();
+      if(r0.left<wq.left+8||r0.right>wq.right-8){var x=Math.max(0,sw.scrollLeft+r0.left+r0.width/2-wq.left-wq.width/2),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{sw.scrollTo({left:x,behavior:still?'auto':'smooth'});}catch(e){sw.scrollLeft=x;}}
+    }
+    var r=m.getBoundingClientRect(),head=document.querySelector('header.top').offsetHeight,room=window.innerHeight-box.offsetHeight;
+    if(r.bottom>room-10||r.top<head+10){glide(Math.max(0,window.pageYOffset+r.top-head-Math.max(16,(room-head-Math.min(r.height,room-head))*0.4)));}
+    return;
+  }
+  if(inside||!m){return;}
+  var q=m.getBoundingClientRect(),w=box.offsetWidth,hidR=q.right>window.innerWidth-w-12,hidL=q.left<w+12,left=document.body.classList.contains('rec-left');
+  if(!document.body.classList.contains('rec-open')){left=false;}
+  if(!left&&hidR&&!hidL){left=true;}else if(left&&hidL&&!hidR){left=false;}
+  recSide(left);
+}
+function openRec(id,from){
+  if(!REG[id]){return;}
+  from=from||LASTT;
+  var box=$('record'),act=document.activeElement,inside=!!(from&&box.contains(from)),was=!!(act&&box.contains(act)),keep=was?act.id:'';
+  if(from&&!inside){recFrom=from;}
+  state.sel=id;renderRecord(id);mark();
+  box.insertBefore(H('div',{class:'rec-bar',id:'rec-bar'},[H('a',{href:BODYURL+'#'+id},'Show on Fig. 1'),H('button',{type:'button',class:'plain',id:'rec-x'},'Close')]),box.firstChild);
+  box.scrollTop=0;recTop();recPlace(from,inside);document.body.classList.add('rec-open');
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+  if(KBD||was){void box.offsetWidth;var f=(keep&&$(keep)&&!$(keep).disabled)?$(keep):$('rec-x');try{f.focus({preventScroll:true});}catch(e){}}
+}
+function closeRec(){
+  var box=$('record'),back=box.contains(document.activeElement);
+  document.body.classList.remove('rec-open');state.sel='';mark();
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(back&&recFrom&&document.documentElement.contains(recFrom)){try{recFrom.focus({preventScroll:true});}catch(e){}}
+  recFrom=null;
+}
 function select(id,opt){
+  if(FIGS){openRec(id);return;}
   opt=opt||{};var r=REG[id];if(!r){return;}
   state.sel=id;
   var want=(r.strip==='S')?'S':((r.strip==='M'||r.strip==='X'||r.strip==='G')?'M':state.strip);
@@ -1537,9 +1594,11 @@ function pickCoord(cid){
 document.addEventListener('click',function(ev){
   var t=ev.target,e;
   if(!t.closest){return;}
+  LASTT=t;
   if(FIGS){
-    e=t.closest('[data-cid]');if(e){var tg=CR[e.getAttribute('data-cid')]||[];$('status').textContent=statusFor(e);if(tg.length){location.href=BODYURL+'#'+tg[0];}return;}
-    e=t.closest('[data-id]');if(e){location.href=BODYURL+'#'+e.getAttribute('data-id');return;}
+    if(t.closest('#rec-x')){closeRec();return;}
+    e=t.closest('[data-cid]');if(e){var tg=CR[e.getAttribute('data-cid')]||[];$('status').textContent=statusFor(e);if(tg.length){openRec(tg[0],e);}return;}
+    e=t.closest('[data-id]');if(e){if(e.tagName==='A'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey){return;}ev.preventDefault();}openRec(e.getAttribute('data-id'),e);return;}
   }
   e=t.closest('[data-cid]');if(e){pickCoord(e.getAttribute('data-cid'));return;}
   e=t.closest('[data-id]');if(e){if(e.tagName==='A'){if(ev.metaKey||ev.ctrlKey||ev.shiftKey){return;}ev.preventDefault();}select(e.getAttribute('data-id'),{scroll:e.getAttribute('data-src')!=='f1'&&e.getAttribute('data-src')!=='rec'});return;}
@@ -1587,11 +1646,11 @@ document.addEventListener('keydown',function(ev){
   }
   if((ev.key==='Enter'||ev.key===' ')&&t.getAttribute&&(t.getAttribute('data-id')||t.getAttribute('data-cid'))&&tag!=='button'){
     ev.preventDefault();
-    if(FIGS){t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
+    if(FIGS){KBD=true;try{t.dispatchEvent(new MouseEvent('click',{bubbles:true}));}finally{KBD=false;}return;}
     if(t.getAttribute('data-cid')){pickCoord(t.getAttribute('data-cid'));}else{select(t.getAttribute('data-id'));}
     return;
   }
-  if(FIGS){return;}
+  if(FIGS){if(ev.key==='Escape'&&document.body.classList.contains('rec-open')){closeRec();}return;}
   if(ev.key==='ArrowRight'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){step(1);ev.preventDefault();}
   if(ev.key==='ArrowLeft'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){step(-1);ev.preventDefault();}
 });
@@ -1602,7 +1661,7 @@ document.addEventListener('mouseover',function(ev){
 });
 $('find').addEventListener('input',applyFind);
 window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(!FIGS&&REG[h]&&h!==state.sel){select(h,{nohash:true});}});
-function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();}
+function toolh(){var st=document.documentElement.style;st.setProperty('--toolh',$('tools').offsetHeight+'px');st.setProperty('--headh',document.querySelector('header.top').offsetHeight+'px');fitPlate();recTop();}
 /* While the opening lines are still on screen the pinned plate starts lower, so it is made shorter by the same amount and never runs off the bottom. */
 function fitPlate(){
   var st=document.documentElement.style;
@@ -1610,7 +1669,7 @@ function fitPlate(){
   var stick=document.querySelector('header.top').offsetHeight+$('tools').offsetHeight,top=Math.max(stick,$('duo').getBoundingClientRect().top);
   st.setProperty('--p1h',Math.max(260,window.innerHeight-top-26)+'px');
 }
-var FITQ=false;window.addEventListener('scroll',function(){if(FITQ){return;}FITQ=true;(window.requestAnimationFrame||setTimeout)(function(){FITQ=false;fitPlate();});},{passive:true});
+var FITQ=false;window.addEventListener('scroll',function(){if(FITQ){return;}FITQ=true;(window.requestAnimationFrame||setTimeout)(function(){FITQ=false;fitPlate();recTop();});},{passive:true});
 window.addEventListener('resize',toolh);
 document.querySelector('nav.menu').addEventListener('click',function(ev){var a=ev.target.closest?ev.target.closest('a'):null;if(!a){return;}var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'&&h.length>1){ev.preventDefault();var el=$(h.slice(1));if(el){el.scrollIntoView({block:'start'});}}});
 function relayout(){toolh();if(paneMode()!==PMODE){buildSection();mark();}centre();}
@@ -1647,7 +1706,7 @@ window.__D={ANN:ANN,REFS:REFS,COORDS:COORDS,REG:REG,SEQ:SEQ,RC:RC,TOT:TOT,recPat
 buildKey();buildSection();buildCompare();buildCoords();toolh();
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(toolh);}
 var h0='';try{h0=location.hash.slice(1);}catch(e){}
-if(FIGS){syncButtons();$('status').textContent='Point at a cell or data point for a readout. Select one to open its record on the body map.';}
+if(FIGS){syncButtons();$('status').textContent='Point at a cell or data point for a readout. Select one to open its record.';recTop();if(REG[h0]){openRec(h0);}}
 else{select(REG[h0]?h0:'sen-thumb',{nohash:true});syncButtons();centre();}
 })();
 </script>
